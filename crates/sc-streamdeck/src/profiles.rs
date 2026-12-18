@@ -15,9 +15,60 @@ pub const INSTALL_SETTLE: Duration = Duration::from_secs(15);
 
 pub const PROFILES_DIR: &str = "profiles";
 
+/// Names an explicit OpenDeck CLI executable; its presence also enables CLI profile switching.
+pub const OPENDECK_CLI_ENV: &str = "SC_OPENDECK_CLI";
+
 #[must_use]
 pub fn manifest_name(profile: &str) -> String {
     format!("{PROFILES_DIR}/{profile}")
+}
+
+fn opendeck_cli_override() -> Option<String> {
+    std::env::var(OPENDECK_CLI_ENV)
+        .ok()
+        .map(|value| value.trim().to_owned())
+        .filter(|value| !value.is_empty())
+}
+
+/// Whether to switch profiles through OpenDeck's CLI instead of Elgato's websocket event.
+#[must_use]
+pub fn uses_opendeck_cli(platform: &str) -> bool {
+    platform.eq_ignore_ascii_case("linux") || opendeck_cli_override().is_some()
+}
+
+/// The OpenDeck CLI executable; `SC_OPENDECK_CLI` may name a path or boolean marker.
+#[must_use]
+pub fn opendeck_cli() -> String {
+    match opendeck_cli_override() {
+        Some(value)
+            if !matches!(
+                value.to_ascii_lowercase().as_str(),
+                "1" | "true" | "yes" | "on"
+            ) =>
+        {
+            value
+        }
+        _ => "opendeck".to_owned(),
+    }
+}
+
+/// OpenDeck names a profile page `ProfileFolder/PageName`, e.g. `SC OpenDeck Plus/Flight`.
+#[must_use]
+pub fn opendeck_profile_id(profile: &str, page: u8) -> Option<String> {
+    let deck = DECK_PROFILES.iter().find(|deck| deck.name == profile)?;
+    let page_name = deck.pages.get(usize::from(page))?;
+    Some(format!("{profile}/{page_name}"))
+}
+
+/// The JSON message `opendeck --process-message` expects for a profile switch.
+#[must_use]
+pub fn opendeck_switch_message(device: &str, profile: &str) -> String {
+    serde_json::json!({
+        "event": "switchProfile",
+        "device": device,
+        "profile": profile,
+    })
+    .to_string()
 }
 
 /// Every plugin placement in a generated profile carries its page here, zero-based.
@@ -1913,5 +1964,44 @@ mod tests {
             vec![(DECK_A, ON_FOOT)]
         );
         assert_eq!(walk(&mut supervisor, &[flying()]), vec![FLIGHT]);
+    }
+
+    #[test]
+    fn opendeck_profile_ids_join_the_profile_and_page_names() {
+        let profile = DECK_PROFILES
+            .iter()
+            .find(|profile| profile.id == "plus")
+            .expect("the plus profile");
+        assert_eq!(
+            opendeck_profile_id(profile.name, 0).as_deref(),
+            Some("SC OpenDeck Plus/Flight")
+        );
+        let on_foot = profile
+            .pages
+            .iter()
+            .position(|page| *page == "On Foot")
+            .expect("On Foot page");
+        let on_foot = u8::try_from(on_foot).expect("few pages");
+        assert_eq!(
+            opendeck_profile_id(profile.name, on_foot).as_deref(),
+            Some("SC OpenDeck Plus/On Foot")
+        );
+        assert_eq!(opendeck_profile_id(profile.name, u8::MAX), None);
+        assert_eq!(opendeck_profile_id("not a profile", 0), None);
+    }
+
+    #[test]
+    fn opendeck_switch_message_matches_the_cli_event() {
+        let message = opendeck_switch_message("DEVICE000", "SC OpenDeck Plus/Flight");
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&message).expect("JSON"),
+            serde_json::json!({
+                "event": "switchProfile",
+                "device": "DEVICE000",
+                "profile": "SC OpenDeck Plus/Flight",
+            })
+        );
+        assert!(uses_opendeck_cli("linux"));
+        assert!(uses_opendeck_cli("LINUX"));
     }
 }

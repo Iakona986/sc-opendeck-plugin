@@ -142,11 +142,14 @@ impl Logger {
         if !self.enabled(level) {
             return;
         }
-        let _ = self.out.send(Outbound::log_message(format!(
-            "{} {}",
-            level.label(),
-            message.into()
-        )));
+        let line = format!("{} {}", level.label(), message.into());
+        // OpenDeck captures the plugin's stderr into its own plugin log file.
+        #[cfg(not(windows))]
+        {
+            use std::io::Write as _;
+            let _ = writeln!(std::io::stderr().lock(), "{line}");
+        }
+        let _ = self.out.send(Outbound::log_message(line));
     }
 }
 

@@ -26,3 +26,10 @@ This project (`sc-opendeck-plugin` / **SC OpenDeck**) is an unofficial, independ
 
 4. **Documentation:**
    - Updated `README.md`, `NOTICE`, and `REUSE.toml` to identify this unofficial fork and reflect the removed assets.
+
+5. **Linux & OpenDeck compatibility:**
+   - Added Linux passphrase discovery in `crates/sc-streamdeck/src/game_install.rs`: `SC_INSTALL_ROOT` overrides (channel root, `StarCitizen` parent, or Wine prefix), Wine/Proton process discovery from `name`/`cmd`/`cwd`/`environ` (`WINEPREFIX`, `STEAM_COMPAT_DATA_PATH`) with `C:\`/`Z:\` path translation, validation against Wine loader directories, and default roots for `$WINEPREFIX`, `~/Games/star-citizen`, and `~/.wine`.
+   - Updated `crates/sc-streamdeck/src/game_process.rs` so `is_game()` matches the Linux 15-byte truncated `StarCitizenDev.` process name.
+   - Added `tracing-subscriber` initialization in `crates/sc-streamdeck/src/main.rs` filtered by `SC_STREAMDECK_LOG` (default `sc_telemetry_client=info,warn`) and mirrored `Logger` lines to `stderr` on non-Windows platforms in `crates/sc-streamdeck/src/log.rs`, so OpenDeck captures them in its plugin log file without logging passphrases.
+   - Normalized `setImage` `ImageSource::Path` values for OpenDeck in `crates/sc-streamdeck/src/outbound.rs` and `deck.rs` by stripping trailing `.png`, avoiding OpenDeck's `convert_icon()` double-extension bug.
+   - Added OpenDeck CLI profile switching in `crates/sc-streamdeck/src/profiles.rs` and `deck.rs`: on Linux or when `SC_OPENDECK_CLI` is set, profile/page pairs become `SC OpenDeck <deck>/<page>` and are sent asynchronously through `opendeck --process-message` with a `switchProfile` JSON message; Elgato builds keep using `Outbound::SwitchToProfile`.

@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use indexmap::IndexMap;
 use parking_lot::Mutex;
-use sd_protocol::Outbound;
+use sd_protocol::{ImageSource, Outbound};
 use tokio::sync::{mpsc, Notify};
 use tokio::task::JoinHandle;
 use tokio::time::{Duration, Instant};
@@ -222,6 +222,41 @@ impl CommandSink for mpsc::Sender<Outbound> {
         mpsc::Sender::send(self, command)
             .await
             .map_err(|_| SinkClosed)
+    }
+}
+
+/// Drops a trailing `.png`, which OpenDeck's `convert_icon()` would otherwise append `.png` to.
+#[must_use]
+pub fn strip_png_extension(path: &str) -> &str {
+    let bytes = path.as_bytes();
+    if bytes.len() >= 4 && bytes[bytes.len() - 4..].eq_ignore_ascii_case(b".png") {
+        path.get(..path.len() - 4).unwrap_or(path)
+    } else {
+        path
+    }
+}
+
+/// Rewrites a path image to the extensionless form OpenDeck's `convert_icon()` expects.
+#[must_use]
+pub fn normalize_image_for_opendeck(image: ImageSource) -> ImageSource {
+    match image {
+        ImageSource::Path(path) => ImageSource::Path(strip_png_extension(&path).to_owned()),
+        other => other,
+    }
+}
+
+/// Normalizes the one command OpenDeck rewrites paths for; everything else passes through.
+#[must_use]
+pub fn normalize_for_opendeck(command: Outbound) -> Outbound {
+    match command {
+        Outbound::SetImage {
+            context,
+            mut payload,
+        } => {
+            payload.image = normalize_image_for_opendeck(payload.image);
+            Outbound::SetImage { context, payload }
+        }
+        other => other,
     }
 }
 
@@ -690,5 +725,44 @@ mod tests {
             "the last thing written must be the last thing rendered"
         );
         assert_eq!(outbox.sent_digest("key-1"), Some("19".to_owned()));
+    }
+
+    #[test]
+    fn opendeck_image_paths_drop_only_the_png_extension() {
+        assert_eq!(
+            strip_png_extension("imgs/derived/gear_on.png"),
+            "imgs/derived/gear_on"
+        );
+        assert_eq!(
+            strip_png_extension("imgs/derived/gear_on.PNG"),
+            "imgs/derived/gear_on"
+        );
+        assert_eq!(
+            strip_png_extension("imgs/derived/gear_on"),
+            "imgs/derived/gear_on"
+        );
+        assert_eq!(
+            strip_png_extension("imgs/derived/gear_on.png.png"),
+            "imgs/derived/gear_on.png"
+        );
+        assert_eq!(strip_png_extension("imgs/é.png"), "imgs/é");
+
+        let path = Outbound::set_image(
+            "key-1",
+            ImageSource::Path("imgs/ann/pwr_off_steady.png".to_owned()),
+        );
+        assert_eq!(
+            normalize_for_opendeck(path),
+            Outbound::set_image(
+                "key-1",
+                ImageSource::Path("imgs/ann/pwr_off_steady".to_owned())
+            )
+        );
+        let clear = Outbound::set_image("key-1", ImageSource::Clear);
+        assert_eq!(normalize_for_opendeck(clear.clone()), clear);
+        let data = Outbound::set_image("key-1", ImageSource::png_base64("AAAA"));
+        assert_eq!(normalize_for_opendeck(data.clone()), data);
+        let title = Outbound::set_title("key-1", "unchanged");
+        assert_eq!(normalize_for_opendeck(title.clone()), title);
     }
 }

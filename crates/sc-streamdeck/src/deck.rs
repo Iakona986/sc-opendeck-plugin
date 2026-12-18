@@ -29,7 +29,7 @@ use crate::keys::encoder::{self, Effect, Gesture, Ignored};
 use crate::keys::game::key::Press as GameKeyPress;
 use crate::keys::{trigger, trigger::TriggerDispatcher, ActionKind, KeyInstance};
 use crate::log::Logger;
-use crate::outbound::Outbox;
+use crate::outbound::{self, Outbox};
 use crate::press::{PressAction, PressSettings};
 use crate::profiles::{Decision, InstallQueue, PlacedPage, ProfileSupervisor};
 use crate::render::trigger_face::PressEffect;
@@ -77,9 +77,19 @@ impl DeckHandle {
 }
 
 pub fn spawn_writer(
+    sink: DeckSink,
+    events: UnboundedReceiver<Outbound>,
+    render: Receiver<Outbound>,
+) -> JoinHandle<()> {
+    spawn_writer_for(sink, events, render, false)
+}
+
+/// The writer, normalizing path images for OpenDeck's `convert_icon()` when `opendeck` is set.
+pub fn spawn_writer_for(
     mut sink: DeckSink,
     mut events: UnboundedReceiver<Outbound>,
     mut render: Receiver<Outbound>,
+    opendeck: bool,
 ) -> JoinHandle<()> {
     tokio::spawn(async move {
         loop {
@@ -90,6 +100,11 @@ pub fn spawn_writer(
             };
             let Some(command) = command else {
                 break;
+            };
+            let command = if opendeck {
+                outbound::normalize_for_opendeck(command)
+            } else {
+                command
             };
             let Ok(json) = command.to_json() else {
                 // Logging would recurse into this queue, so drop the one message.
@@ -149,6 +164,7 @@ pub struct Plugin {
     tick: RenderTick,
     outbox: Arc<Outbox>,
     profiles: ProfileSupervisor,
+    opendeck: bool,
     watch: ContextWatch,
     install: InstallQueue,
     frames: FrameReceiver,
@@ -194,8 +210,13 @@ impl Plugin {
         let settings = GlobalSettings::default();
         let game = GameSupervisor::new(settings.addr());
 
+        let info = args.parse_info().ok();
+        let opendeck = crate::profiles::uses_opendeck_cli(
+            info.as_ref()
+                .map_or("", |info| info.application.platform.as_str()),
+        );
         let mut profiles = ProfileSupervisor::new();
-        if let Ok(info) = args.parse_info() {
+        if let Some(info) = &info {
             for device in &info.devices {
                 if let Some(id) = device.id.as_deref() {
                     let _ = profiles.attach(id, device.device_type);
@@ -215,6 +236,7 @@ impl Plugin {
             tick: RenderTick::new(),
             outbox: Arc::new(Outbox::new(settings.max_emit_rate)),
             profiles,
+            opendeck,
             watch: ContextWatch::default(),
             install: InstallQueue::default(),
             stale: false,
@@ -465,6 +487,20 @@ impl Plugin {
                 switch.device, switch.profile, switch.page
             )
         });
+        if self.opendeck {
+            match crate::profiles::opendeck_profile_id(switch.profile, switch.page) {
+                Some(profile) => spawn_opendeck_switch(
+                    switch.device.clone(),
+                    profile,
+                    Arc::clone(self.deck.logger()),
+                ),
+                None => self.deck.logger().warn(format!(
+                    "cannot switch deck {} to profile `{}`: page {} is not in this build's profile",
+                    switch.device, switch.profile, switch.page
+                )),
+            }
+            return;
+        }
         self.deck.send(Outbound::SwitchToProfile {
             context: self.args.plugin_uuid.clone(),
             device: switch.device.clone(),
@@ -1838,6 +1874,52 @@ impl Plugin {
         self.game.start();
     }
 }
+
+/// Calls OpenDeck's CLI off the event loop; a failed switch is logged, never fatal.
+fn spawn_opendeck_switch(device: String, profile: String, logger: Arc<Logger>) {
+    let message = crate::profiles::opendeck_switch_message(&device, &profile);
+    let cli = crate::profiles::opendeck_cli();
+    let profile_for_log = profile.clone();
+    tokio::spawn(async move {
+        let result = tokio::time::timeout(
+            OPENDECK_CLI_TIMEOUT,
+            tokio::process::Command::new(&cli)
+                .arg("--process-message")
+                .arg(&message)
+                .stdin(std::process::Stdio::null())
+                .kill_on_drop(true)
+                .output(),
+        )
+        .await;
+        match result {
+            Ok(Ok(output)) if output.status.success() => logger.debug(|| {
+                format!("switched deck {device} to `{profile_for_log}` via the OpenDeck CLI")
+            }),
+            Ok(Ok(output)) => {
+                let stderr = String::from_utf8_lossy(&output.stderr);
+                let stderr = stderr.trim();
+                logger.warn(format!(
+                    "the OpenDeck CLI could not switch deck {device} to `{profile_for_log}` ({}){}",
+                    output.status,
+                    if stderr.is_empty() {
+                        String::new()
+                    } else {
+                        format!(": {stderr}")
+                    }
+                ));
+            }
+            Ok(Err(error)) => logger.warn(format!(
+                "could not run `{cli} --process-message` to switch deck {device} to \
+                 `{profile_for_log}`: {error}"
+            )),
+            Err(_) => logger.warn(format!(
+                "`{cli} --process-message` timed out switching deck {device} to `{profile_for_log}`"
+            )),
+        }
+    });
+}
+
+const OPENDECK_CLI_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// The local UTC clock in Unix milliseconds; 0 if the clock reads before 1970.
 fn unix_ms() -> i64 {

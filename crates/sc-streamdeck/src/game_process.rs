@@ -18,6 +18,8 @@ pub fn is_game(application: &str) -> bool {
     GAME_EXES
         .iter()
         .any(|exe| exe.eq_ignore_ascii_case(application))
+        // Linux truncates `/proc/<pid>/comm` to 15 bytes, which cuts `StarCitizenDev.exe` here.
+        || application.eq_ignore_ascii_case("StarCitizenDev.")
 }
 
 impl GameProcess {
@@ -112,5 +114,15 @@ mod tests {
         let mut watch = GameProcess::default();
         assert_eq!(watch.launched("StarCitizenDev.exe"), Some(Edge::Launched));
         assert_eq!(watch.terminated("StarCitizenDev.exe"), Some(Edge::Exited));
+    }
+
+    #[test]
+    fn the_truncated_linux_comm_name_counts_as_the_dev_client() {
+        assert!(is_game("StarCitizenDev."));
+        let mut watch = GameProcess::default();
+        assert_eq!(watch.launched("StarCitizenDev."), Some(Edge::Launched));
+        assert_eq!(watch.terminated("StarCitizenDev."), Some(Edge::Exited));
+        assert!(!is_game("StarCitizen."));
+        assert!(!is_game("StarCitizenDev"));
     }
 }

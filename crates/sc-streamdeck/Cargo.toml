@@ -48,6 +48,7 @@ tiny-skia.workspace = true
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync", "time"] }
 tokio-tungstenite.workspace = true
 tonic = { workspace = true, features = ["channel"] }
+tracing-subscriber.workspace = true
 ttf-parser.workspace = true
 
 # The danger list is data: `build.rs` turns `assets.toml`'s `hold_to_confirm` flags into a
