@@ -61,11 +61,11 @@ jobs:
           BINARY=org.sc-opendeck.plugin.sdPlugin/sc-streamdeck
 
           file "$BINARY" | tee /tmp/binary-file.txt
-          grep -q 'statically linked' /tmp/binary-file.txt
+          grep -Eq 'statically linked|static-pie linked' /tmp/binary-file.txt
 
           ldd "$BINARY" > /tmp/binary-ldd.txt 2>&1 || true
           cat /tmp/binary-ldd.txt
-          if ! grep -qi 'statically linked' /tmp/binary-ldd.txt; then
+          if ! grep -Eqi 'statically linked|not a dynamic executable' /tmp/binary-ldd.txt; then
             echo "error: ldd does not report a statically linked binary" >&2
             exit 1
           fi
