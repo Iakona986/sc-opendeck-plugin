@@ -1,0 +1,171 @@
+name: CI and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  linux:
+    name: Linux build, test and package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            protobuf-compiler musl-tools unzip
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+          components: rustfmt, clippy
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: linux-musl
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --workspace --all-targets
+
+      - name: Generate art and manifest
+        run: cargo xtask prepare
+
+      - name: Run workspace tests
+        run: cargo test --workspace
+
+      - name: Build and package Linux plugin
+        run: ./scripts/package-linux.sh
+
+      - name: Verify static binary, package layout and checksum
+        run: |
+          set -euo pipefail
+          PACKAGE=dist/SC-OpenDeck-linux-x86_64.streamDeckPlugin
+          BINARY=org.sc-opendeck.plugin.sdPlugin/sc-streamdeck
+
+          file "$BINARY" | tee /tmp/binary-file.txt
+          grep -q 'statically linked' /tmp/binary-file.txt
+
+          ldd "$BINARY" > /tmp/binary-ldd.txt 2>&1 || true
+          cat /tmp/binary-ldd.txt
+          if ! grep -qi 'statically linked' /tmp/binary-ldd.txt; then
+            echo "error: ldd does not report a statically linked binary" >&2
+            exit 1
+          fi
+
+          if readelf -l "$BINARY" | grep -q 'INTERP'; then
+            echo "error: binary has a PT_INTERP program header" >&2
+            exit 1
+          fi
+          if readelf -d "$BINARY" | grep -q 'NEEDED'; then
+            echo "error: binary has dynamic NEEDED dependencies" >&2
+            exit 1
+          fi
+          if strings "$BINARY" | grep -F "$HOME"; then
+            echo "error: build-home path leaked into the binary" >&2
+            exit 1
+          fi
+
+          (cd dist && sha256sum -c SHA256SUMS)
+          unzip -t "$PACKAGE"
+
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import pathlib
+          import zipfile
+
+          package = pathlib.Path("dist/SC-OpenDeck-linux-x86_64.streamDeckPlugin")
+          root = "org.sc-opendeck.plugin.sdPlugin/"
+
+          with zipfile.ZipFile(package) as archive:
+              bad = archive.testzip()
+              assert bad is None, f"corrupt zip entry: {bad}"
+              names = set(archive.namelist())
+              assert all(name.startswith(root) for name in names), "entry outside plugin root"
+
+              required = [
+                  "manifest.json",
+                  "sc-streamdeck",
+                  "LICENSE",
+                  "NOTICE",
+                  "THIRD_PARTY_LICENSES.md",
+                  "THIRD_PARTY_NOTICES.txt",
+                  "TRADEMARKS.md",
+                  "CHANGES.md",
+              ]
+              for relative in required:
+                  assert root + relative in names, f"missing {relative}"
+
+              for directory in ("imgs/", "layouts/", "propertyinspector/", "profiles/", "assistant/"):
+                  assert any(name.startswith(root + directory) for name in names), (
+                      f"missing {directory}"
+                  )
+
+              binary = archive.getinfo(root + "sc-streamdeck")
+              mode = (binary.external_attr >> 16) & 0o777
+              assert mode == 0o755, f"sc-streamdeck mode is {oct(mode)}, expected 0o755"
+
+              manifest = json.loads(archive.read(root + "manifest.json"))
+              platforms = [entry["Platform"] for entry in manifest["OS"]]
+              assert "linux" in platforms, f"OS lacks linux: {platforms}"
+              assert manifest["CodePathLin"] == "sc-streamdeck", "CodePathLin is not sc-streamdeck"
+
+          summary = pathlib.Path("dist/SHA256SUMS").read_text().strip().splitlines()
+          digest = hashlib.sha256(package.read_bytes()).hexdigest()
+          assert summary == [f"{digest}  {package.name}"], f"unexpected SHA256SUMS: {summary}"
+          print(f"verified {package} ({package.stat().st_size} bytes, sha256 {digest})")
+          PY
+
+      - name: Upload Linux package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sc-opendeck-linux-x86_64
+          path: |
+            dist/SC-OpenDeck-linux-x86_64.streamDeckPlugin
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/SC-OpenDeck-linux-x86_64.streamDeckPlugin
+            dist/SHA256SUMS
+          fail_on_unmatched_files: true
+          body: |
+            ## SC OpenDeck for Linux — ${{ github.ref_name }}
+
+            Static x86_64 Linux (`x86_64-unknown-linux-musl`) build of the unofficial
+            SC OpenDeck fork for OpenDeck / Stream Deck. The plugin binary has no glibc
+            or other runtime library dependency.
+
+            **Unofficial and independent.** This project is unofficial and independent.
+            It is neither endorsed nor supported by Roberts Space Industries or Cloud
+            Imperium Games. Star Citizen, Roberts Space Industries, Cloud Imperium,
+            StarDeck and related names and logos are trademarks of Cloud Imperium Games.
+
+            The package contains the plugin binary, `manifest.json`, action art, layouts,
+            Property Inspector files, bundled deck profiles and the required licence and
+            notice files (`LICENSE`, `NOTICE`, `THIRD_PARTY_LICENSES.md`,
+            `THIRD_PARTY_NOTICES.txt`, `TRADEMARKS.md`, `CHANGES.md`).
+
+            Verify the download with `sha256sum -c SHA256SUMS` before installing.

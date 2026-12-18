@@ -23,6 +23,16 @@ pub fn typeface(root: &Path) -> Result<text::Typeface> {
     text::Typeface::load(&font_path(root))
 }
 
+/// Draw the glyphs, fallback icons and action/state tiles into the plugin bundle.
+pub fn asset_art() -> Result<()> {
+    let root = crate::root();
+    let bundle = crate::plugin_dir();
+    let glyphs = crate::assets::render_glyphs(&root, &bundle)?;
+    println!("rendered {glyphs} glyphs to {}", crate::assets::GLYPH_DIR);
+    let plan = crate::assets::plan(&root, &bundle)?;
+    action::run(&root, &plan)
+}
+
 /// Python's `round` on a float: halves go to the even neighbour.
 #[must_use]
 pub fn round_half_even(value: f64) -> i64 {

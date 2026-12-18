@@ -59,6 +59,20 @@ pub fn run(out_dir: &Path) -> Result<()> {
 }
 
 pub fn run_selected(out_dir: &Path, with_profiles: bool) -> Result<()> {
+    write_selected(out_dir, with_profiles)?;
+
+    let bundle = plugin_dir();
+    check_art(&bundle)?;
+    check_layouts(&bundle)?;
+    check_annunciator_art(&bundle)?;
+    check_action_art(&bundle)
+}
+
+/// Write the generated outputs without checking that the art exists on disk yet.
+///
+/// The packaging pipeline needs `manifest.json` before `placeholder-art` draws the key tiles;
+/// its final `generate` pass then validates everything.
+pub fn write_selected(out_dir: &Path, with_profiles: bool) -> Result<()> {
     let catalog = Catalog::load(&root())?;
     let bundles = profiles::Bundles::load(&root(), &catalog)?;
 
@@ -102,7 +116,6 @@ pub fn run_selected(out_dir: &Path, with_profiles: bool) -> Result<()> {
         println!("wrote {}", path.display());
     }
 
-    let bundle = plugin_dir();
     if with_profiles {
         for (path, entries) in &archives {
             pack(&out_dir.join(path), entries).with_context(|| format!("packing {path}"))?;
@@ -121,11 +134,7 @@ pub fn run_selected(out_dir: &Path, with_profiles: bool) -> Result<()> {
             out_dir.join(action_icons::ACTION_ICON_DIR).display()
         );
     }
-
-    check_art(&bundle)?;
-    check_layouts(&bundle)?;
-    check_annunciator_art(&bundle)?;
-    check_action_art(&bundle)
+    Ok(())
 }
 
 fn pack(path: &Path, entries: &[(String, Vec<u8>)]) -> Result<()> {

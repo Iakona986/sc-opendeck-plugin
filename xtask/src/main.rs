@@ -40,9 +40,13 @@ enum Command {
     /// Draw the plugin icon, category icon and Game key from the badge in `tools/brand/`.
     BrandArt,
 
-    /// Generate, build the Windows binary, and pack a `.streamDeckPlugin` that updates in place.
+    /// Draw every generated asset and regenerate `manifest.json` (the full art pipeline).
+    Prepare,
+
+    /// Generate, build the plugin binary, and pack a `.streamDeckPlugin` that updates in place.
     Package {
-        /// Where to write. Defaults to `dist/StarDeck.streamDeckPlugin`.
+        /// Where to write. Defaults to `dist/SC OpenDeck.streamDeckPlugin` on Windows and
+        /// `dist/SC-OpenDeck-linux-x86_64.streamDeckPlugin` on Linux.
         #[arg(long, value_name = "FILE")]
         out: Option<PathBuf>,
 
@@ -53,6 +57,14 @@ enum Command {
         /// Build the binary into the bundle and stop, so that it can be signed before packing.
         #[arg(long)]
         build_only: bool,
+
+        /// Package for Linux (x86_64-unknown-linux-musl) instead of Windows.
+        #[arg(long, conflicts_with = "target")]
+        linux: bool,
+
+        /// Platform to package for: windows (default) or linux.
+        #[arg(long, value_enum, value_name = "TARGET")]
+        target: Option<xtask::package::Target>,
     },
 }
 
@@ -65,19 +77,22 @@ fn main() -> Result<()> {
             xtask::art::placeholder::run(&xtask::root(), &xtask::plugin_dir())
         }
         Command::AnnArt => xtask::art::annunciator::run(&xtask::root(), &xtask::plugin_dir()),
-        Command::AssetArt => asset_art(),
+        Command::AssetArt => xtask::art::asset_art(),
+        Command::Prepare => xtask::package::prepare_art(),
         Command::Package {
             out,
             skip_build,
             build_only,
-        } => xtask::package::run(out, skip_build, build_only),
+            linux,
+            target,
+        } => {
+            let target = if linux {
+                xtask::package::Target::Linux
+            } else {
+                target.unwrap_or(xtask::package::Target::Windows)
+            };
+            xtask::package::run(out, skip_build, build_only, target)
+        }
         Command::BrandArt => xtask::brand_art::run(),
     }
-}
-
-fn asset_art() -> Result<()> {
-    let glyphs = xtask::assets::render_glyphs(&xtask::root(), &xtask::plugin_dir())?;
-    println!("rendered {glyphs} glyphs to {}", xtask::assets::GLYPH_DIR);
-    let plan = xtask::assets::plan(&xtask::root(), &xtask::plugin_dir())?;
-    xtask::art::action::run(&xtask::root(), &plan)
 }
