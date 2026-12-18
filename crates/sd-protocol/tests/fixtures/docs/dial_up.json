@@ -1,0 +1,11 @@
+{
+  "action": "com.cloudimperiumgames.stardeck.encoder-selector",
+  "context": "b6f5b0d4e2a14c3f8d1e9a7c5b3d2f10",
+  "device": "3d9ce4375d551ebd0630ab716161f1f2",
+  "event": "dialUp",
+  "payload": {
+    "controller": "Encoder",
+    "coordinates": { "column": 1, "row": 0 },
+    "settings": {}
+  }
+}

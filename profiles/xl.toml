@@ -1,0 +1,435 @@
+# Stream Deck XL: page tabs in column 0, seven key columns, no dials.
+name = "SC OpenDeck XL"
+deck = "xl"
+
+[[page]]
+name = "Flight"
+label = "PILOT"
+key = [
+  { at = "0,0", kind = "page", target = "Flight", label = "PILOT", also = ["Mining", "Salvage", "Scanning"], settings = { nav_arrow = true } },
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", action = "boost", settings = { critical_effect = "pulse", idle_color = "#000000", press_effect = "flash", progress_dir = "btt", progress_layout = "side", progress_style = "segments" } },
+  { at = "2,0", action = "flight-instrument", settings = { fi_metric = "speed" } },
+  { at = "3,0", kind = "gauge", field = "shields", settings = { visual = "progress", progress_style = "segments", progress_layout = "fill", progress_dir = "btt", bar_corners = "square", bar_motion = "droop", droop_color = "#5555ff", square_size = "xs" } },
+  { at = "4,0", kind = "gauge", field = "hull" },
+  { at = "5,0", kind = "gauge", field = "h2_fuel" },
+  { at = "6,0", kind = "gauge", field = "qt_fuel" },
+  { at = "7,0", action = "master-mode", settings = { mm_press = "nav_scm" } },
+
+  { at = "1,1", kind = "annunciator", field = "ann_hit" },
+  { at = "2,1", kind = "annunciator", field = "ann_prox" },
+  { at = "3,1", kind = "annunciator", field = "ann_shld" },
+  { at = "4,1", kind = "annunciator", field = "ann_wpn" },
+  { at = "5,1", kind = "annunciator", field = "ann_misl" },
+  { at = "6,1", kind = "annunciator", field = "ann_radr" },
+  { at = "7,1", action = "operator-mode" },
+
+  { at = "1,2", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch" } },
+  { at = "2,2", kind = "state-toggle", field = "vtol", settings = { toggle_style = "switch" } },
+  { at = "3,2", kind = "state-toggle", field = "lights", settings = { toggle_style = "switch" } },
+  { at = "4,2", kind = "state-toggle", field = "light_amp", settings = { toggle_style = "switch" } },
+  { at = "5,2", kind = "state-toggle", field = "ifcs_coupled", settings = { toggle_style = "switch" } },
+  { at = "6,2", kind = "state-toggle", field = "ifcs_cruise", settings = { toggle_style = "switch" } },
+  { at = "7,2", action = "quantum-drive" },
+
+  { at = "1,3", kind = "state-toggle", field = "pwr_all", settings = { toggle_style = "switch" } },
+  { at = "2,3", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "3,3", kind = "trigger", game_action = "v_atc_request" },
+  { at = "4,3", kind = "trigger", game_action = "v_atc_loading_area_request" },
+  { at = "5,3", kind = "trigger", game_action = "v_target_hail" },
+  { at = "6,3", kind = "trigger", game_action = "v_emergency_exit" },
+  { at = "7,3", kind = "status" },
+]
+
+[[page]]
+name = "Ship"
+label = "SHIP"
+key = [
+  { at = "0,0", kind = "page", target = "Flight", label = "PILOT", also = ["Mining", "Salvage", "Scanning"], settings = { nav_arrow = true } },
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", kind = "page", target = "Ship Weapons" },
+  { at = "2,0", kind = "page", target = "Ship IFCS" },
+  { at = "7,0", action = "operator-mode" },
+
+  { at = "1,1", kind = "state-toggle", field = "pwr_all", settings = { toggle_style = "switch" } },
+  { at = "2,1", kind = "state-toggle", field = "pwr_engines", settings = { toggle_style = "switch" } },
+  { at = "3,1", kind = "state-toggle", field = "pwr_weapons", settings = { toggle_style = "switch" } },
+  { at = "4,1", kind = "state-toggle", field = "doors_open", settings = { toggle_style = "switch" } },
+  { at = "5,1", kind = "state-toggle", field = "doors_lock", settings = { toggle_style = "switch" } },
+  { at = "6,1", kind = "trigger", game_action = "v_set_refuel_mode" },
+  { at = "7,1", kind = "trigger", game_action = "v_eject" },
+
+  { at = "1,2", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch" } },
+  { at = "2,2", kind = "state-toggle", field = "vtol", settings = { toggle_style = "switch" } },
+  { at = "3,2", kind = "state-toggle", field = "lights", settings = { toggle_style = "switch" } },
+  { at = "4,2", kind = "state-toggle", field = "light_amp", settings = { toggle_style = "switch" } },
+  { at = "5,2", kind = "trigger", game_action = "v_toggle_all_portlocks" },
+  { at = "7,2", kind = "trigger", game_action = "v_self_destruct" },
+
+  { at = "1,3", kind = "trigger", game_action = "v_flightready" },
+  { at = "2,3", kind = "trigger", game_action = "v_enter_remote_turret_1" },
+  { at = "3,3", kind = "trigger", game_action = "v_enter_remote_turret_2" },
+  { at = "4,3", kind = "trigger", game_action = "v_enter_remote_turret_3" },
+  { at = "6,3", kind = "trigger", game_action = "v_emergency_exit" },
+  { at = "7,3", kind = "status" },
+]
+
+[[page]]
+name = "Ship Weapons"
+label = "WEP"
+key = [
+  { at = "0,0", kind = "page", target = "Flight", label = "PILOT", also = ["Mining", "Salvage", "Scanning"], settings = { nav_arrow = true } },
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", kind = "page", target = "Ship Weapons" },
+  { at = "2,0", kind = "page", target = "Ship IFCS" },
+
+  { at = "1,1", kind = "annunciator", field = "ann_hit" },
+  { at = "2,1", kind = "annunciator", field = "ann_prox" },
+  { at = "3,1", kind = "annunciator", field = "ann_shld" },
+  { at = "4,1", kind = "annunciator", field = "ann_wpn" },
+  { at = "5,1", kind = "annunciator", field = "ann_misl" },
+  { at = "6,1", kind = "annunciator", field = "ann_radr" },
+  { at = "7,1", kind = "annunciator", field = "ann_thr" },
+
+  { at = "1,2", kind = "state-toggle", field = "wpn_gimbal", settings = { toggle_style = "switch" } },
+  { at = "2,2", kind = "state-toggle", field = "wpn_stagger", settings = { toggle_style = "switch" } },
+  { at = "3,2", kind = "state-toggle", field = "wpn_prec_lines", settings = { toggle_style = "switch" } },
+  { at = "4,2", kind = "state-toggle", field = "wpn_single_pip", settings = { toggle_style = "switch" } },
+  { at = "5,2", kind = "state-toggle", field = "wpn_lag_pip", settings = { toggle_style = "switch" } },
+  { at = "6,2", kind = "state-toggle", field = "wpn_pip_fade", settings = { toggle_style = "switch" } },
+  { at = "7,2", kind = "state-toggle", field = "wpn_magnified", settings = { toggle_style = "switch" } },
+
+  { at = "2,3", kind = "trigger", game_action = "v_enter_remote_turret_1" },
+  { at = "3,3", kind = "trigger", game_action = "v_enter_remote_turret_2" },
+  { at = "4,3", kind = "trigger", game_action = "v_enter_remote_turret_3" },
+  { at = "6,3", kind = "trigger", game_action = "v_emergency_exit" },
+  { at = "7,3", kind = "status" },
+]
+
+[[page]]
+name = "Ship IFCS"
+label = "IFCS"
+key = [
+  { at = "0,0", kind = "page", target = "Flight", label = "PILOT", also = ["Mining", "Salvage", "Scanning"], settings = { nav_arrow = true } },
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", kind = "page", target = "Ship Weapons" },
+  { at = "2,0", kind = "page", target = "Ship IFCS" },
+  { at = "7,0", kind = "trigger", game_action = "v_ifcs_speed_limiter_up", settings = { press_hold = "held" } },
+
+  { at = "1,1", kind = "gauge", field = "g_current", settings = { label_text = "G METER", press_kind = "game", press_action = "v_ifcs_reset_gmeter_max" } },
+  { at = "2,1", action = "flight-instrument", settings = { fi_metric = "density", fi_display = "graphic" } },
+  { at = "3,1", kind = "gauge", field = "ifcs_prox_assist_landing" },
+  { at = "4,1", kind = "gauge", field = "ifcs_g_safe_boost_off" },
+  { at = "5,1", kind = "gauge", field = "ifcs_spacebrake_boost" },
+  { at = "7,1", kind = "trigger", game_action = "v_ifcs_speed_limiter_down", settings = { press_hold = "held" } },
+
+  { at = "1,2", kind = "state-toggle", field = "ifcs_g_safe", settings = { toggle_style = "switch" } },
+  { at = "2,2", kind = "state-toggle", field = "ifcs_esp", settings = { toggle_style = "switch" } },
+  { at = "3,2", kind = "state-toggle", field = "ifcs_prox_assist", settings = { toggle_style = "switch" } },
+  { at = "4,2", kind = "state-toggle", field = "ifcs_gravity_comp", settings = { toggle_style = "switch" } },
+  { at = "5,2", kind = "state-toggle", field = "ifcs_coupled", settings = { toggle_style = "switch" } },
+  { at = "6,2", kind = "state-toggle", field = "ifcs_cruise", settings = { toggle_style = "switch" } },
+  { at = "7,2", kind = "state-toggle", field = "ifcs_speed_limiter", settings = { toggle_style = "switch" } },
+
+  { at = "1,3", kind = "state-toggle", field = "ifcs_core", settings = { toggle_style = "switch" } },
+  { at = "2,3", kind = "state-toggle", field = "ifcs_command_behaviour", settings = { toggle_style = "switch" } },
+  { at = "3,3", kind = "state-toggle", field = "ifcs_stability", settings = { toggle_style = "switch" } },
+  { at = "4,3", kind = "state-toggle", field = "ifcs_wind_comp", settings = { toggle_style = "switch" } },
+  { at = "6,3", kind = "trigger", game_action = "v_emergency_exit" },
+  { at = "7,3", kind = "status" },
+]
+
+[[page]]
+name = "On Foot"
+label = "SELF"
+key = [
+  { at = "0,0", kind = "page", target = "Flight", label = "PILOT", also = ["Mining", "Salvage", "Scanning"], settings = { nav_arrow = true } },
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", kind = "gauge", field = "health", settings = { visual = "progress", progress_layout = "fill", progress_dir = "btt", range_min = "0", range_max = "100", accent_color = "#aa0000", track_color = "#550000", bar_motion = "droop", droop_color = "#5d0000", droop_edge = "drip", bg_color = "#000000", bg_opacity = 90, value_size = "xl", press_kind = "keys", press_keys = "v" } },
+  { at = "2,0", kind = "gauge", field = "heart_rate", settings = { visual = "ekg", ekg_speed = "fast", bars_style = "segments", label_text = "HEART RATE", bg_opacity = 85 } },
+  { at = "3,0", kind = "gauge", field = "oxygen", settings = { visual = "ring", progress_style = "segments", bg_opacity = 85 } },
+  { at = "4,0", kind = "gauge", field = "body_temp", settings = { visual = "pointer", range_min = "33", range_max = "41", value_unit = "show" } },
+  { at = "5,0", kind = "gauge", field = "intoxication" },
+  { at = "6,0", kind = "gauge", field = "hunger" },
+  { at = "7,0", kind = "gauge", field = "thirst" },
+
+  { at = "1,1", kind = "gauge", field = "gravity", settings = { visual = "rings", range_min = "0", range_max = "2" } },
+  { at = "2,1", kind = "gauge", field = "ambient_radiation", settings = { visual = "led_arc" } },
+  { at = "3,1", kind = "gauge", field = "breathable" },
+  { at = "4,1", kind = "gauge", field = "ext_temp", settings = { value_unit = "show", visual = "line" } },
+  { at = "5,1", kind = "gauge", field = "pressure", settings = { value_unit = "show", visual = "line" } },
+  { at = "7,1", action = "operator-mode" },
+
+  { at = "1,2", action = "pilot" },
+  { at = "2,2", action = "mission" },
+  { at = "3,2", kind = "gauge", field = "locomotion" },
+  { at = "4,2", kind = "gauge", field = "crew_role" },
+  { at = "5,2", kind = "gauge", field = "uec", settings = { visual = "line" } },
+  { at = "7,2", kind = "trigger", game_action = "visor_wipe" },
+
+  { at = "1,3", kind = "trigger", game_action = "mobiglas" },
+  { at = "2,3", kind = "trigger", game_action = "v_starmap" },
+  { at = "3,3", kind = "trigger", game_action = "toggle_flashlight" },
+  { at = "4,3", kind = "trigger", game_action = "toggleEquipHelmet" },
+  { at = "5,3", kind = "trigger", game_action = "pc_pit_inventory" },
+  { at = "6,3", kind = "trigger", game_action = "v_emergency_exit" },
+  { at = "7,3", kind = "status" },
+]
+
+[[page]]
+name = "Social"
+label = "SOCIAL"
+key = [
+  { at = "0,0", kind = "page", target = "Flight", label = "PILOT", also = ["Mining", "Salvage", "Scanning"], settings = { nav_arrow = true } },
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", kind = "page", target = "Social", label = "COMMS" },
+  { at = "2,0", kind = "folder", target = "Signal" },
+  { at = "3,0", kind = "folder", target = "Happy" },
+  { at = "4,0", kind = "folder", target = "Hostile" },
+  { at = "5,0", kind = "folder", target = "Mood" },
+
+  { at = "1,1", kind = "trigger", game_action = "foip_pushtotalk", settings = { press_hold = "held" } },
+  { at = "2,1", kind = "trigger", game_action = "foip_pushtotalk_proximity", settings = { press_hold = "held" } },
+  { at = "3,1", kind = "trigger", game_action = "foip_cyclechannel" },
+  { at = "4,1", kind = "trigger", game_action = "foip_viewownplayer", settings = { press_hold = "held" } },
+
+  { at = "1,2", kind = "trigger", game_action = "headtrack_enabled" },
+  { at = "2,2", kind = "trigger", game_action = "headtrack_recenter_device" },
+  { at = "3,2", kind = "trigger", game_action = "hmd_toggle" },
+  { at = "4,2", kind = "trigger", game_action = "hmd_theater_mode_toggle" },
+  { at = "5,2", kind = "trigger", game_action = "hmd_recenter" },
+
+  { at = "1,3", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "2,3", kind = "trigger", game_action = "v_atc_request" },
+  { at = "3,3", kind = "trigger", game_action = "v_atc_loading_area_request" },
+  { at = "4,3", kind = "trigger", game_action = "v_target_hail" },
+  { at = "5,3", kind = "trigger", game_action = "v_toggle_docking_request" },
+  { at = "6,3", kind = "trigger", game_action = "v_emergency_exit" },
+  { at = "7,3", kind = "status" },
+]
+
+[[page]]
+name = "Mining"
+label = "MINE"
+key = [
+  { at = "0,0", kind = "page", target = "Flight", label = "PILOT", also = ["Mining", "Salvage", "Scanning"], settings = { nav_arrow = true } },
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "7,0", action = "master-mode", settings = { mm_press = "nav_scm" } },
+
+  { at = "1,1", kind = "annunciator", field = "ann_hit" },
+  { at = "2,1", kind = "annunciator", field = "ann_prox" },
+  { at = "3,1", kind = "annunciator", field = "ann_shld" },
+  { at = "4,1", kind = "annunciator", field = "ann_wpn" },
+  { at = "5,1", kind = "annunciator", field = "ann_misl" },
+  { at = "6,1", kind = "annunciator", field = "ann_radr" },
+  { at = "7,1", action = "operator-mode" },
+
+  { at = "1,2", kind = "trigger", game_action = "v_mining_use_consumable1" },
+  { at = "2,2", kind = "trigger", game_action = "v_mining_use_consumable2" },
+  { at = "3,2", kind = "trigger", game_action = "v_mining_use_consumable3" },
+  { at = "4,2", kind = "trigger", game_action = "v_mining_use_permanent_modifier" },
+  { at = "5,2", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch" } },
+  { at = "6,2", kind = "state-toggle", field = "lights", settings = { toggle_style = "switch" } },
+  { at = "7,2", action = "quantum-drive" },
+
+  { at = "1,3", kind = "trigger", game_action = "v_jettison_volatile_cargo" },
+  { at = "3,3", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "4,3", kind = "trigger", game_action = "v_atc_request" },
+  { at = "5,3", kind = "trigger", game_action = "v_scanning_trigger_scan", settings = { press_hold = "held" } },
+  { at = "7,3", kind = "status" },
+]
+
+[[page]]
+name = "Salvage"
+label = "SALV"
+key = [
+  { at = "0,0", kind = "page", target = "Flight", label = "PILOT", also = ["Mining", "Salvage", "Scanning"], settings = { nav_arrow = true } },
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", kind = "trigger", game_action = "v_salvage_toggle_gimbal_mode" },
+  { at = "2,0", kind = "trigger", game_action = "v_salvage_cycle_modifiers_left" },
+  { at = "3,0", kind = "trigger", game_action = "v_salvage_cycle_modifiers_right" },
+  { at = "4,0", kind = "trigger", game_action = "v_salvage_cycle_modifiers_structural" },
+  { at = "5,0", kind = "trigger", game_action = "v_salvage_focus_fracture" },
+  { at = "6,0", kind = "trigger", game_action = "v_salvage_focus_disintegrate" },
+  { at = "7,0", action = "master-mode", settings = { mm_press = "nav_scm" } },
+
+  { at = "1,1", kind = "annunciator", field = "ann_hit" },
+  { at = "2,1", kind = "annunciator", field = "ann_prox" },
+  { at = "3,1", kind = "annunciator", field = "ann_shld" },
+  { at = "4,1", kind = "annunciator", field = "ann_wpn" },
+  { at = "5,1", kind = "annunciator", field = "ann_misl" },
+  { at = "6,1", kind = "annunciator", field = "ann_radr" },
+  { at = "7,1", action = "operator-mode" },
+
+  { at = "3,2", kind = "trigger", game_action = "v_salvage_decrease_beam_spacing" },
+  { at = "4,2", kind = "trigger", game_action = "v_salvage_increase_beam_spacing" },
+  { at = "5,2", kind = "trigger", game_action = "v_salvage_toggle_beam_spacing_axis" },
+  { at = "6,2", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch" } },
+  { at = "7,2", action = "quantum-drive" },
+
+  { at = "1,3", kind = "trigger", game_action = "tractor_beam_vehicle_decrease_distance" },
+  { at = "2,3", kind = "trigger", game_action = "tractor_beam_vehicle_increase_distance" },
+  { at = "3,3", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "4,3", kind = "trigger", game_action = "v_atc_request" },
+  { at = "5,3", kind = "trigger", game_action = "v_scanning_trigger_scan", settings = { press_hold = "held" } },
+  { at = "7,3", kind = "status" },
+]
+
+[[page]]
+name = "Scanning"
+label = "SCAN"
+key = [
+  { at = "0,0", kind = "page", target = "Flight", label = "PILOT", also = ["Mining", "Salvage", "Scanning"], settings = { nav_arrow = true } },
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", action = "boost", settings = { critical_effect = "pulse", idle_color = "#000000", press_effect = "flash", progress_dir = "btt", progress_layout = "side", progress_style = "segments" } },
+  { at = "2,0", action = "flight-instrument", settings = { fi_metric = "speed" } },
+  { at = "3,0", kind = "gauge", field = "shields", settings = { visual = "progress", progress_style = "segments", progress_layout = "fill", progress_dir = "btt", bar_corners = "square", bar_motion = "droop", droop_color = "#5555ff", square_size = "xs" } },
+  { at = "4,0", kind = "gauge", field = "hull" },
+  { at = "5,0", kind = "gauge", field = "h2_fuel" },
+  { at = "6,0", kind = "gauge", field = "qt_fuel" },
+  { at = "7,0", action = "master-mode", settings = { mm_press = "nav_scm" } },
+
+  { at = "1,1", kind = "annunciator", field = "ann_hit" },
+  { at = "2,1", kind = "annunciator", field = "ann_prox" },
+  { at = "3,1", kind = "annunciator", field = "ann_shld" },
+  { at = "4,1", kind = "annunciator", field = "ann_wpn" },
+  { at = "5,1", kind = "annunciator", field = "ann_misl" },
+  { at = "6,1", kind = "annunciator", field = "ann_radr" },
+  { at = "7,1", action = "operator-mode" },
+
+  { at = "1,2", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch" } },
+  { at = "2,2", kind = "state-toggle", field = "vtol", settings = { toggle_style = "switch" } },
+  { at = "3,2", kind = "state-toggle", field = "lights", settings = { toggle_style = "switch" } },
+  { at = "4,2", kind = "state-toggle", field = "light_amp", settings = { toggle_style = "switch" } },
+  { at = "5,2", kind = "state-toggle", field = "ifcs_coupled", settings = { toggle_style = "switch" } },
+  { at = "6,2", kind = "state-toggle", field = "ifcs_cruise", settings = { toggle_style = "switch" } },
+  { at = "7,2", action = "quantum-drive" },
+
+  { at = "1,3", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "2,3", kind = "trigger", game_action = "v_scanning_trigger_scan", settings = { press_hold = "held" } },
+  { at = "3,3", kind = "trigger", game_action = "v_inc_scan_focus_level" },
+  { at = "4,3", kind = "trigger", game_action = "v_dec_scan_focus_level" },
+  { at = "5,3", kind = "trigger", game_action = "v_atc_request" },
+  { at = "6,3", action = "mission" },
+  { at = "7,3", kind = "status" },
+]
+
+[[folder]]
+name = "Signal"
+label = "SIGNAL"
+parent = "Social"
+icon = "2-player/emote_wave__icon_common_hand.svg"
+key = [
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", kind = "trigger", game_action = "emote_wave" },
+  { at = "2,0", kind = "trigger", game_action = "emote_greet" },
+  { at = "3,0", kind = "trigger", game_action = "emote_salute" },
+  { at = "4,0", kind = "trigger", game_action = "emote_bow" },
+  { at = "5,0", kind = "trigger", game_action = "emote_attention" },
+  { at = "6,0", kind = "trigger", game_action = "emote_atease" },
+
+  { at = "1,1", kind = "trigger", game_action = "emote_point" },
+  { at = "2,1", kind = "trigger", game_action = "emote_come" },
+  { at = "3,1", kind = "trigger", game_action = "emote_wait" },
+  { at = "4,1", kind = "trigger", game_action = "emote_agree" },
+  { at = "5,1", kind = "trigger", game_action = "emote_disagree" },
+
+  { at = "7,3", kind = "status" },
+]
+
+[[folder]]
+name = "Happy"
+label = "HAPPY"
+parent = "Social"
+icon = "2-player/emote_cheer__icon_common_favourite.svg"
+key = [
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", kind = "trigger", game_action = "emote_cheer" },
+  { at = "2,0", kind = "trigger", game_action = "emote_clap" },
+  { at = "3,0", kind = "trigger", game_action = "emote_laugh" },
+  { at = "4,0", kind = "trigger", game_action = "emote_dance" },
+  { at = "5,0", kind = "trigger", game_action = "emote_flex" },
+  { at = "6,0", kind = "trigger", game_action = "emote_gloat" },
+  { at = "7,0", kind = "trigger", game_action = "emote_flirt" },
+
+  { at = "1,1", kind = "trigger", game_action = "emote_whistle" },
+  { at = "2,1", kind = "trigger", game_action = "emote_launch" },
+
+  { at = "7,3", kind = "status" },
+]
+
+[[folder]]
+name = "Hostile"
+label = "HOSTILE"
+parent = "Social"
+icon = "2-player/emote_angry__icon_common_unarmed_combat.svg"
+key = [
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", kind = "trigger", game_action = "emote_angry" },
+  { at = "2,0", kind = "trigger", game_action = "emote_rude" },
+  { at = "3,0", kind = "trigger", game_action = "emote_taunt" },
+  { at = "4,0", kind = "trigger", game_action = "emote_threaten" },
+  { at = "5,0", kind = "trigger", game_action = "emote_chicken" },
+  { at = "6,0", kind = "trigger", game_action = "emote_blah" },
+
+  { at = "7,3", kind = "status" },
+]
+
+[[folder]]
+name = "Mood"
+label = "MOOD"
+parent = "Social"
+icon = "2-player/emote_bored__icon_common_user.svg"
+key = [
+  { at = "0,1", kind = "page", target = "Ship", also = ["Ship Weapons", "Ship IFCS"], settings = { nav_arrow = true } },
+  { at = "0,2", kind = "page", target = "On Foot", settings = { nav_arrow = true } },
+  { at = "0,3", kind = "page", target = "Social", settings = { nav_arrow = true } },
+
+  { at = "1,0", kind = "trigger", game_action = "emote_bored" },
+  { at = "2,0", kind = "trigger", game_action = "emote_cry" },
+  { at = "3,0", kind = "trigger", game_action = "emote_failure" },
+  { at = "4,0", kind = "trigger", game_action = "emote_gasp" },
+  { at = "5,0", kind = "trigger", game_action = "emote_sleep" },
+  { at = "6,0", kind = "trigger", game_action = "emote_sit" },
+  { at = "7,0", kind = "trigger", game_action = "emote_burp" },
+
+  { at = "1,1", kind = "trigger", game_action = "emote_smell" },
+
+  { at = "7,3", kind = "status" },
+]

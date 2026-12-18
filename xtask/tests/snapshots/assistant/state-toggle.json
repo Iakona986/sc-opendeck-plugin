@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "field_id": {
+      "title": "State",
+      "description": "Which state the key mirrors and changes, e.g. landing gear, headlights, doors, shields. Only states with a game action to change them are listed; the key does nothing without it.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "gear",
+          "title": "Landing Gear"
+        },
+        {
+          "const": "vtol",
+          "title": "VTOL Thrusters"
+        },
+        {
+          "const": "transformation",
+          "title": "Transformation"
+        },
+        {
+          "const": "ifcs_coupled",
+          "title": "Decoupled Flight Mode"
+        },
+        {
+          "const": "ifcs_esp",
+          "title": "Enhanced Stick Precision"
+        },
+        {
+          "const": "ifcs_gravity_comp",
+          "title": "Gravity Compensation"
+        },
+        {
+          "const": "ifcs_g_safe",
+          "title": "G-Safe"
+        },
+        {
+          "const": "ifcs_cruise",
+          "title": "Cruise Control"
+        },
+        {
+          "const": "ifcs_speed_limiter",
+          "title": "Speed Limiter"
+        },
+        {
+          "const": "ifcs_prox_assist",
+          "title": "Proximity Assist"
+        },
+        {
+          "const": "ifcs_stability",
+          "title": "Stability Assist"
+        },
+        {
+          "const": "ifcs_core",
+          "title": "IFCS Core"
+        },
+        {
+          "const": "ifcs_wind_comp",
+          "title": "Wind Compensation"
+        },
+        {
+          "const": "ifcs_command_behaviour",
+          "title": "Command Behaviour"
+        },
+        {
+          "const": "pwr_engines",
+          "title": "Engines"
+        },
+        {
+          "const": "pwr_weapons",
+          "title": "Weapons Power"
+        },
+        {
+          "const": "pwr_shields",
+          "title": "Shield Generators"
+        },
+        {
+          "const": "lights",
+          "title": "Exterior Lights"
+        },
+        {
+          "const": "doors_open",
+          "title": "Doors"
+        },
+        {
+          "const": "doors_lock",
+          "title": "Door Locks"
+        },
+        {
+          "const": "wpn_gimbal",
+          "title": "Weapon Gimbals"
+        },
+        {
+          "const": "wpn_stagger",
+          "title": "Staggered Fire"
+        },
+        {
+          "const": "wpn_prec_lines",
+          "title": "Precision Aiming Lines"
+        },
+        {
+          "const": "wpn_single_pip",
+          "title": "Single Pip Mode"
+        },
+        {
+          "const": "wpn_lag_pip",
+          "title": "Lag Pips"
+        },
+        {
+          "const": "wpn_pip_fade",
+          "title": "Fading Pips"
+        },
+        {
+          "const": "wpn_magnified",
+          "title": "Magnified Weapon UI"
+        },
+        {
+          "const": "pwr_all",
+          "title": "All Power Systems"
+        },
+        {
+          "const": "light_amp",
+          "title": "Light Amplification"
+        }
+      ]
+    },
+    "toggle_style": {
+      "title": "Style",
+      "description": "How the state is drawn: the state's own art, a switch, a solid colour fill, or an outline. Unset: State art.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "switch",
+          "title": "Switch"
+        },
+        {
+          "const": "solid",
+          "title": "Solid colour"
+        },
+        {
+          "const": "outline",
+          "title": "Outline"
+        }
+      ]
+    },
+    "on_color": {
+      "title": "On colour",
+      "description": "Colour for the on state. Unset is role:accent, or role:ready with the switch style. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "role:accent",
+            "role:mode",
+            "role:danger",
+            "role:caution",
+            "role:active",
+            "role:ready",
+            "role:charge",
+            "role:label",
+            "role:value",
+            "role:track",
+            "role:face",
+            "role:absent"
+          ]
+        },
+        {
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      ]
+    },
+    "off_color": {
+      "title": "Off colour",
+      "description": "Colour for the off state. Unset is #2c3e55, a dark grey-blue. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "role:accent",
+            "role:mode",
+            "role:danger",
+            "role:caution",
+            "role:active",
+            "role:ready",
+            "role:charge",
+            "role:label",
+            "role:value",
+            "role:track",
+            "role:face",
+            "role:absent"
+          ]
+        },
+        {
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      ]
+    },
+    "label_text": {
+      "title": "Label",
+      "description": "Text drawn on the key. Unset shows the state's own short label.",
+      "type": "string",
+      "maxLength": 32
+    },
+    "label_size": {
+      "title": "Label size",
+      "description": "Size of the label text. Unset: Auto.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "s",
+          "title": "Small"
+        },
+        {
+          "const": "m",
+          "title": "Medium"
+        },
+        {
+          "const": "l",
+          "title": "Large"
+        },
+        {
+          "const": "xl",
+          "title": "Extra large"
+        }
+      ]
+    },
+    "bg_color": {
+      "title": "Background colour",
+      "description": "Colour behind the key's face. Unset is role:face. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "role:accent",
+            "role:mode",
+            "role:danger",
+            "role:caution",
+            "role:active",
+            "role:ready",
+            "role:charge",
+            "role:label",
+            "role:value",
+            "role:track",
+            "role:face",
+            "role:absent"
+          ]
+        },
+        {
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      ]
+    },
+    "see_through": {
+      "title": "See-through",
+      "description": "When true, the key has no background of its own, so the page background shows through.",
+      "type": "boolean"
+    },
+    "dead_tint": {
+      "title": "Death tint",
+      "description": "When true (the default), the key is tinted red while the player is dead.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "field_id"
+  ]
+}

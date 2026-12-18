@@ -1,0 +1,6 @@
+[alias]
+xtask = "run -p xtask --"
+
+# The plugin links the C runtime statically, so it doesn't need VCRUNTIME140.dll on the player's PC.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

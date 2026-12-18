@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SC OpenDeck</title>
+  <!--
+    ONE Property Inspector for all seven action types. Every section below is
+    hidden until pi.js matches its `data-action` against the action UUID the Stream Deck app
+    hands us in `inActionInfo`, so the seven near-identical HTML files this replaces never exist.
+
+    Nothing here is loaded from the network. A Property Inspector runs inside the Stream Deck
+    app's webview with no guarantee of connectivity, so the styles are inline and the only
+    scripts are the two local files at the bottom.
+  -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #2d2d2d;
+      --fg: #d8d8d8;
+      --muted: #969696;
+      --line: #3d3d3d;
+      --field: #3d3d3d;
+      --accent: #0aa5ff;
+      --danger: #e04b4b;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px 16px 20px;
+      background: var(--bg);
+      color: var(--fg);
+      font: 9pt/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    section[hidden] { display: none; }
+
+    .row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+      min-height: 26px;
+    }
+
+    .row > label {
+      flex: 0 0 94px;
+      padding-right: 8px;
+      text-align: right;
+      color: var(--muted);
+    }
+
+    .row > .control { flex: 1 1 auto; min-width: 0; }
+
+    select, input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px 6px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: var(--field);
+      color: var(--fg);
+      font: inherit;
+    }
+
+    select[multiple] { height: 132px; }
+
+    .checkbox {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hint {
+      margin: 2px 0 10px 102px;
+      color: var(--muted);
+      font-size: 8pt;
+    }
+
+    .hint.danger { color: var(--danger); }
+
+    /* The 102px indent aligns a hint under its labelled row. The drift block has no row. */
+    #drift .hint { margin-left: 0; }
+
+    .divider {
+      margin: 14px 0 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .notice {
+      margin: 4px 0 0;
+      color: var(--muted);
+    }
+
+    details.group {
+      margin: 10px 0 4px;
+      border-top: 1px solid var(--line);
+      padding-top: 6px;
+    }
+
+    .subhead {
+      margin: 10px 0 6px;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    details.group > summary {
+      cursor: pointer;
+      color: var(--fg);
+      margin-bottom: 8px;
+      user-select: none;
+    }
+
+    input[type="color"] {
+      width: 48px;
+      height: 24px;
+      padding: 0 2px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: var(--field);
+    }
+
+    [data-colour] { display: flex; align-items: center; gap: 6px; }
+
+    [data-colour] select { flex: 1 1 auto; min-width: 0; }
+
+    [data-swatch] {
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      flex: 0 0 auto;
+    }
+
+    input[type="range"] { flex: 1 1 auto; min-width: 0; }
+
+    [data-icon-current] { display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; text-align: left; }
+
+    [data-icon-current] img, [data-icon-value] img { width: 20px; height: 20px; }
+
+    [data-icon-browse] { margin-top: 6px; }
+
+    [data-icon-grid] {
+      max-height: 196px;
+      overflow-y: auto;
+      margin: 6px 0;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 4px;
+    }
+
+    [data-icon-heading] { color: var(--muted); font-size: 8pt; margin: 4px 0 2px; }
+
+    [data-icon-grid] [data-icon-value] { padding: 3px; margin: 0 2px 2px 0; line-height: 0; }
+
+    [data-icon-value][aria-pressed="true"] { border-color: var(--accent); }
+
+    [data-icon-picker] [hidden] { display: none; }
+
+    .pair {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pair input[type="text"] { flex: 1 1 0; min-width: 0; }
+
+    .pair output { flex: 0 0 34px; text-align: right; color: var(--muted); }
+
+    button {
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: var(--field);
+      color: var(--fg);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    [data-show-when][hidden] { display: none; }
+
+    #status-bar {
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 8pt;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Trigger -------------------------------------------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.trigger" hidden>
+  <div class="row">
+    <label for="trigger-action">Action</label>
+    <div class="control">
+      <select id="trigger-action" data-setting="action_name"></select>
+    </div>
+  </div>
+  <p class="hint" id="trigger-action-hint"></p>
+
+  <div class="row">
+    <label for="trigger-hold">Confirm</label>
+    <div class="control checkbox">
+      <input type="checkbox" id="trigger-hold" data-setting="hold_to_confirm">
+      <span>Hold 1.5 s to fire</span>
+    </div>
+  </div>
+  <p class="hint danger">For eject and self destruct, so a bumped key does nothing.</p>
+
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="trigger-icon-style">Style</label>
+      <div class="control"><select id="trigger-icon-style" data-setting="icon_style"><option value="">Action icon</option><option value="glyph">Glyph</option><option value="glyph_label">Glyph and label</option><option value="label">Label only</option><option value="app">Stream Deck image (set in the app)</option></select></div>
+    </div>
+    <div class="row" data-show-when="icon_style=glyph_label,label">
+      <label for="trigger-label-text">Label</label>
+      <div class="control"><input type="text" id="trigger-label-text" data-setting="label_text" placeholder="The action's own label"></div>
+    </div>
+    <div class="row" data-show-when="icon_style=glyph_label,label">
+      <label for="trigger-label-size">Label size</label>
+      <div class="control"><select id="trigger-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label for="trigger-icon-image">Image</label>
+      <div class="control"><span class="pair"><input type="text" id="trigger-icon-image" data-setting="icon_image" placeholder="The action's own icon"><input type="file" id="trigger-icon-file" accept=".png,image/png" data-file-for="icon_image" hidden><button type="button" data-pick="trigger-icon-file">…</button><button type="button" data-clear="icon_image">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="icon_color" data-default="role:accent" data-role-setting="icon_role"></span></div>
+    </div>
+    <div class="row">
+      <label for="trigger-border">Border</label>
+      <div class="control"><select id="trigger-border" data-setting="border"><option value="">Auto</option><option value="none">None</option><option value="thin">Thin</option><option value="thick">Thick</option><option value="glow">Glow</option></select></div>
+    </div>
+  </details>
+
+  <details class="group" open>
+    <summary>On press</summary>
+    <div class="row">
+      <label for="trigger-press">Feedback</label>
+      <div class="control"><select id="trigger-press" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row" data-holdable-only hidden>
+      <label for="trigger-press-hold">Hold for</label>
+      <div class="control"><select id="trigger-press-hold" data-setting="press_hold"><option value="">Tap</option><option value="500">0.5 s</option><option value="1000">1 s</option><option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option><option value="held">As long as the key is held</option></select></div>
+    </div>
+    <p class="hint" data-holdable-only hidden>This action can be held down in the game. "As long as the key is held" stops after 10 s.</p>
+  </details>
+
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="trigger-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="trigger-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="trigger-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="trigger-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="trigger-opacity">Icon opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="trigger-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="100"><output data-output-for="trigger-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label for="trigger-blend">Icon blend</label>
+      <div class="control"><select id="trigger-blend" data-setting="art_blend"><option value="">Auto</option><option value="normal">Normal</option><option value="screen">Screen (no black square)</option></select></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="trigger-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="trigger-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- State-mirroring toggle ----------------------------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.state-toggle" hidden>
+  <div class="row">
+    <label for="toggle-field">Ship state</label>
+    <div class="control">
+      <select id="toggle-field" data-setting="field_id" data-fields="writable"></select>
+    </div>
+  </div>
+  <p class="hint">Only states with a game action are listed.</p>
+
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="toggle-style">Style</label>
+      <div class="control"><select id="toggle-style" data-setting="toggle_style"><option value="">State art</option><option value="switch">Switch</option><option value="solid">Solid colour</option><option value="outline">Outline</option></select></div>
+    </div>
+    <div class="row" data-show-when="toggle_style=switch">
+      <label for="toggle-switch-look">Switch look</label>
+      <div class="control"><select id="toggle-switch-look" data-setting="switch_look"><option value="">Push button</option><option value="slide">Slide switch</option><option value="rocker">Rocker</option><option value="indicator">Indicator lamp</option><option value="lever">Lever</option></select></div>
+    </div>
+    <div class="row" data-show-when="toggle_style=switch&switch_look=lever">
+      <label for="toggle-lever-style">Lever style</label>
+      <div class="control"><select id="toggle-lever-style" data-setting="lever_style"><option value="">Toggle</option><option value="guarded">Guarded toggle</option><option value="slider">Slider</option><option value="gear">Gear handle</option><option value="digital">Digital</option></select></div>
+    </div>
+    <div class="row" data-show-when="toggle_style=switch&switch_look=rocker,lever">
+      <label>Positions</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="toggle-pos-show" data-setting="pos_show"><span>Name the up and down positions</span></span></div>
+    </div>
+    <div class="row" data-show-when="toggle_style=switch&switch_look=rocker,lever&pos_show=true">
+      <label for="toggle-pos-top">Up</label>
+      <div class="control"><input type="text" id="toggle-pos-top" data-setting="pos_top" maxlength="8" placeholder="ON"></div>
+    </div>
+    <div class="row" data-show-when="toggle_style=switch&switch_look=rocker,lever&pos_show=true">
+      <label for="toggle-pos-bottom">Down</label>
+      <div class="control"><input type="text" id="toggle-pos-bottom" data-setting="pos_bottom" maxlength="8" placeholder="OFF"></div>
+    </div>
+    <div class="row" data-show-when="toggle_style=switch">
+      <label>Header</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="toggle-header-show" data-setting="header_show" data-default="false"><span>Show the system above the switch</span></span></div>
+    </div>
+    <div class="row" data-show-when="toggle_style=switch">
+      <label for="toggle-header-text">Header text</label>
+      <div class="control"><input type="text" id="toggle-header-text" data-setting="header_text" maxlength="8" placeholder="Auto: LTS, FLT, PWR…"></div>
+    </div>
+    <div class="row">
+      <label for="toggle-state-text">State text</label>
+      <div class="control"><select id="toggle-state-text" data-setting="state_text" data-type="bool"><option value="">Auto</option><option value="true">Show</option><option value="false">Hide</option></select></div>
+    </div>
+    <p class="subhead">Colours</p>
+    <div class="row">
+      <label>On</label>
+      <div class="control"><span data-colour data-setting="on_color" data-default="role:accent" data-default-switch="role:ready"></span></div>
+    </div>
+    <div class="row">
+      <label>Off</label>
+      <div class="control"><span data-colour data-setting="off_color" data-default="#2c3e55"></span></div>
+    </div>
+    <div class="row">
+      <label>Moving</label>
+      <div class="control"><span data-colour data-setting="transient_color" data-default="role:caution"></span></div>
+    </div>
+    <div class="row">
+      <label>Unknown</label>
+      <div class="control"><span data-colour data-setting="unknown_color" data-default="role:absent"></span></div>
+    </div>
+    <div class="row">
+      <label></label>
+      <div class="control"><button type="button" data-reset-colours>Reset colours</button></div>
+    </div>
+    <p class="subhead">Border</p>
+    <div class="row">
+      <label for="toggle-border">Border</label>
+      <div class="control"><select id="toggle-border" data-setting="border"><option value="">Auto</option><option value="none">None</option><option value="thin">Thin</option><option value="thick">Thick</option><option value="glow">Glow</option></select></div>
+    </div>
+    <div class="row">
+      <label for="toggle-border-when">Border shows</label>
+      <div class="control"><select id="toggle-border-when" data-setting="border_when"><option value="">Always</option><option value="active">Only when on or moving</option><option value="moving">Only while moving</option></select></div>
+    </div>
+    <div class="row">
+      <label for="toggle-motion">Moving effect</label>
+      <div class="control"><select id="toggle-motion" data-setting="transient_motion"><option value="">Chase</option><option value="pulse">Pulse</option><option value="blink">Blink</option><option value="steady">Steady frame</option></select></div>
+    </div>
+    <div class="row">
+      <label>Border trace</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="toggle-trace" data-setting="trace" data-default="true"><span>A light runs round the border while the state changes</span></span></div>
+    </div>
+    <div class="row" data-show-when="trace=,true">
+      <label>Trace colour</label>
+      <div class="control"><span data-colour data-setting="trace_color" data-default="role:active"></span></div>
+    </div>
+    <p class="hint">After a press, the trace runs until the game confirms the change, for up to 3 s.</p>
+  </details>
+
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label for="toggle-label-show">Label</label>
+      <div class="control"><select id="toggle-label-show" data-setting="label_show" data-type="bool"><option value="">Auto</option><option value="true">Show</option><option value="false">Hide</option></select></div>
+    </div>
+    <div class="row">
+      <label for="toggle-label-text">Text</label>
+      <div class="control"><input type="text" id="toggle-label-text" data-setting="label_text" placeholder="The field's own label"></div>
+    </div>
+    <div class="row">
+      <label for="toggle-label-pos">Position</label>
+      <div class="control"><select id="toggle-label-pos" data-setting="label_pos"><option value="">Auto</option><option value="top">Top</option><option value="bottom">Bottom</option></select></div>
+    </div>
+    <div class="row">
+      <label for="toggle-label-size">Size</label>
+      <div class="control"><select id="toggle-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="label_color" data-default="role:label"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Images</summary>
+    <div class="row">
+      <label for="toggle-image-on">On image</label>
+      <div class="control"><span class="pair"><input type="text" id="toggle-image-on" data-setting="image_on" placeholder="The action's own art"><input type="file" id="toggle-image-on-file" accept=".png,image/png" data-file-for="image_on" hidden><button type="button" data-pick="toggle-image-on-file">…</button><button type="button" data-clear="image_on">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="toggle-image-off">Off image</label>
+      <div class="control"><span class="pair"><input type="text" id="toggle-image-off" data-setting="image_off" placeholder="The action's own art"><input type="file" id="toggle-image-off-file" accept=".png,image/png" data-file-for="image_off" hidden><button type="button" data-pick="toggle-image-off-file">…</button><button type="button" data-clear="image_off">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="toggle-image-moving">Moving image</label>
+      <div class="control"><span class="pair"><input type="text" id="toggle-image-moving" data-setting="image_moving" placeholder="The action's own art"><input type="file" id="toggle-image-moving-file" accept=".png,image/png" data-file-for="image_moving" hidden><button type="button" data-pick="toggle-image-moving-file">…</button><button type="button" data-clear="image_moving">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="toggle-image-unknown">Unknown image</label>
+      <div class="control"><span class="pair"><input type="text" id="toggle-image-unknown" data-setting="image_unknown" placeholder="The action's own art"><input type="file" id="toggle-image-unknown-file" accept=".png,image/png" data-file-for="image_unknown" hidden><button type="button" data-pick="toggle-image-unknown-file">…</button><button type="button" data-clear="image_unknown">✕</button></span></div>
+    </div>
+    <p class="hint">Your own .png per state, for the State art style. An empty state keeps the action's art.</p>
+  </details>
+
+
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="toggle-press">Feedback</label>
+      <div class="control"><select id="toggle-press" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+    <p class="hint">Drawn in the On colour.</p>
+  </details>
+
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="toggle-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="toggle-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="toggle-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="toggle-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="toggle-opacity">Icon opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="toggle-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="100"><output data-output-for="toggle-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label for="toggle-blend">Icon blend</label>
+      <div class="control"><select id="toggle-blend" data-setting="art_blend"><option value="">Auto</option><option value="normal">Normal</option><option value="screen">Screen (no black square)</option></select></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="toggle-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="toggle-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Gauge / readout ------------------------------------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.gauge" hidden>
+  <div class="row">
+    <label for="gauge-field">Reading</label>
+    <div class="control">
+      <select id="gauge-field" data-setting="field_id" data-fields="all"></select>
+    </div>
+  </div>
+
+  <details class="group" open>
+    <summary>Visual</summary>
+    <div class="row">
+      <label for="gauge-frame">Frame</label>
+      <div class="control"><select id="gauge-frame" data-setting="gauge_frame"><option value="">Standard</option><option value="panel">Panel</option></select></div>
+    </div>
+    <div class="row" data-show-when="gauge_frame=panel">
+      <label for="gauge-caption">Caption</label>
+      <div class="control"><input type="text" id="gauge-caption" data-setting="panel_caption" maxlength="12" placeholder="For example a unit"></div>
+    </div>
+    <div class="row" data-show-when="gauge_frame=panel">
+      <label for="gauge-caption-at">Caption at</label>
+      <div class="control"><select id="gauge-caption-at" data-setting="caption_at"><option value="">Inside the box</option><option value="corner">Corner, under the box</option></select></div>
+    </div>
+    <p class="hint" data-show-when="gauge_frame=panel">A panel draws only the progress bar visual, in place of the caption.</p>
+    <div class="row">
+      <label for="gauge-visual">Visual</label>
+      <div class="control"><select id="gauge-visual" data-setting="visual"><option value="">Default for the field</option><option value="none">None (number only)</option><option value="progress">Progress bar</option><option value="ring">Progress ring</option><option value="line">Line graph</option><option value="bars">Bar graph</option><option value="spatter">Blood spatter</option><option value="ekg">EKG trace</option><option value="tape">Tape</option><option value="vu">VU meter</option><option value="led_arc">LED arc</option><option value="pointer">Band and pointer</option><option value="rings">Field rings</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=progress">
+      <label for="gauge-layout">Layout</label>
+      <div class="control"><select id="gauge-layout" data-setting="progress_layout"><option value="">Bar under the value</option><option value="over">Bar over the value</option><option value="side">Side column</option><option value="fill">Fill the key</option><option value="edge">Edge strip</option><option value="frame">Round the frame</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=progress,ring">
+      <label for="gauge-progress-style">Style</label>
+      <div class="control"><select id="gauge-progress-style" data-setting="progress_style"><option value="">Solid</option><option value="segments">Squares</option><option value="fine">Fine ticks</option><option value="gradient">Gradient</option><option value="outline">Outline</option><option value="glow">Glow</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=progress,ring&progress_style=segments,fine">
+      <label for="gauge-square-size">Squares</label>
+      <div class="control"><select id="gauge-square-size" data-setting="square_size"><option value="">Auto</option><option value="xs">Tiny</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Huge</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=progress">
+      <label for="gauge-bar-size">Size</label>
+      <div class="control"><select id="gauge-bar-size" data-setting="bar_size"><option value="">Normal</option><option value="thin">Thin</option><option value="thick">Thick</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=progress,ring">
+      <label for="gauge-corners">Corners</label>
+      <div class="control"><select id="gauge-corners" data-setting="bar_corners"><option value="">Rounded</option><option value="square">Square</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=progress">
+      <label for="gauge-dir">Direction</label>
+      <div class="control"><select id="gauge-dir" data-setting="progress_dir"><option value="">Left to right</option><option value="rtl">Right to left</option><option value="btt">Bottom to top</option><option value="ttb">Top to bottom</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=line">
+      <label for="gauge-line-style">Line</label>
+      <div class="control"><select id="gauge-line-style" data-setting="line_style"><option value="">Line</option><option value="pixels">Squares</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=progress,ring">
+      <label for="gauge-bar-motion">Motion</label>
+      <div class="control"><select id="gauge-bar-motion" data-setting="bar_motion"><option value="">Still</option><option value="droop">Droop</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=progress,ring&bar_motion=droop">
+      <label for="gauge-droop-edge">Edge</label>
+      <div class="control"><select id="gauge-droop-edge" data-setting="droop_edge"><option value="">Straight</option><option value="drip">Dripping</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=progress,ring&bar_motion=droop">
+      <label>Loss</label>
+      <div class="control"><span data-colour data-setting="droop_color" data-default="#e8584a"></span></div>
+    </div>
+    <div class="row" data-show-when="visual=progress,ring&bar_motion=droop">
+      <label>Regen</label>
+      <div class="control"><span data-colour data-setting="regen_color" data-default="role:charge"></span></div>
+    </div>
+    <p class="hint" data-show-when="visual=progress,ring&bar_motion=droop">For health and shields: a loss drains in the Loss colour, a gain fills in the Regen colour.</p>
+    <div class="row" data-show-when="visual=ekg">
+      <label for="gauge-ekg-mode">Trace</label>
+      <div class="control"><select id="gauge-ekg-mode" data-setting="ekg_mode"><option value="">Sweep</option><option value="scroll">Scroll</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=ekg">
+      <label for="gauge-ekg-position">Position</label>
+      <div class="control"><select id="gauge-ekg-position" data-setting="ekg_position"><option value="">Middle of the key</option><option value="below">Below the text</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=ekg">
+      <label for="gauge-ekg-speed">Speed</label>
+      <div class="control"><select id="gauge-ekg-speed" data-setting="ekg_speed"><option value="">Normal (3 s across)</option><option value="slow">Slow (4.5 s)</option><option value="fast">Fast (2 s)</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=ekg">
+      <label>Grid</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="gauge-ekg-grid" data-setting="ekg_grid" data-default="true"><span>Monitor grid behind the trace</span></span></div>
+    </div>
+    <p class="hint" data-show-when="visual=ekg">Made for Heart Rate.</p>
+    <div class="row" data-show-when="visual=line,ekg">
+      <label for="gauge-line-width">Weight</label>
+      <div class="control"><select id="gauge-line-width" data-setting="line_width"><option value="">Normal</option><option value="thin">Thin</option><option value="thick">Thick</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=bars">
+      <label for="gauge-bars-style">Bars</label>
+      <div class="control"><select id="gauge-bars-style" data-setting="bars_style"><option value="">Full</option><option value="segments">Squares</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=line,bars">
+      <label for="gauge-area">Shading</label>
+      <div class="control"><select id="gauge-area" data-setting="area"><option value="">Gradient</option><option value="solid">Solid</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=line,bars">
+      <label for="gauge-points">Samples</label>
+      <div class="control"><select id="gauge-points" data-setting="graph_points"><option value="">24</option><option value="12">12</option><option value="36">36</option><option value="48">48</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=line,bars">
+      <label for="gauge-interval">Every</label>
+      <div class="control"><select id="gauge-interval" data-setting="graph_interval_ms"><option value="">1 s</option><option value="250">0.25 s</option><option value="500">0.5 s</option><option value="2000">2 s</option><option value="5000">5 s</option><option value="10000">10 s</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=progress,ring,line,bars,vu,led_arc,pointer,rings">
+      <label for="gauge-min">Range</label>
+      <div class="control"><span class="pair"><input type="text" id="gauge-min" data-setting="range_min" placeholder="min"><input type="text" id="gauge-max" data-setting="range_max" placeholder="max"></span></div>
+    </div>
+    <div class="row" data-show-when="visual=vu,led_arc,rings">
+      <label for="gauge-meter-scale">Scale</label>
+      <div class="control"><select id="gauge-meter-scale" data-setting="meter_scale"><option value="">Auto</option><option value="linear">Linear</option><option value="log">Logarithmic</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=vu,led_arc">
+      <label>Icon</label>
+      <div class="control"><div data-icon-picker data-setting="meter_icon"></div></div>
+    </div>
+    <p class="hint" data-show-when="visual=vu,led_arc,pointer">With no range, a meter reads 0.001 to 10 on a log scale.</p>
+    <div class="row" data-show-when="visual=spatter">
+      <label for="gauge-spatter-grows">Spatter grows</label>
+      <div class="control"><select id="gauge-spatter-grows" data-setting="spatter_grows"><option value="">As the value falls</option><option value="rises">As the value rises</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=spatter">
+      <label>Blood</label>
+      <div class="control"><span data-colour data-setting="spatter_color" data-default="#c8121c"></span></div>
+    </div>
+    <div class="row" data-show-when="visual=spatter">
+      <label>Haze</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="gauge-spatter-haze" data-setting="spatter_haze" data-default="true"><span>Red closing in from the edges</span></span></div>
+    </div>
+    <div class="row" data-show-when="visual=spatter">
+      <label for="gauge-spatter-seed">Pattern</label>
+      <div class="control"><input type="text" id="gauge-spatter-seed" data-setting="spatter_seed" placeholder="1"></div>
+    </div>
+    <p class="hint" data-show-when="visual=spatter">For health: clean at full, covered at zero. Pattern picks a different splatter.</p>
+    <p class="hint" data-show-when="visual=progress,ring,line,bars">Range is in the units on the key. Leave it empty for the field's own range.</p>
+    <div class="row">
+      <label>Fill colour</label>
+      <div class="control"><span data-colour data-setting="accent_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label>Track colour</label>
+      <div class="control"><span data-colour data-setting="track_color" data-default="role:track"></span></div>
+    </div>
+    <div class="row">
+      <label></label>
+      <div class="control"><button type="button" data-reset-colours>Reset colours</button></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Value</summary>
+    <div class="row">
+      <label>Value</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="gauge-value-show" data-setting="value_show" data-default="true"><span>Show the value</span></span></div>
+    </div>
+    <div class="row">
+      <label for="gauge-value-size">Size</label>
+      <div class="control"><select id="gauge-value-size" data-setting="value_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gauge-value-font">Font</label>
+      <div class="control"><select id="gauge-value-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gauge-value-format">Format</label>
+      <div class="control"><select id="gauge-value-format" data-setting="value_format"><option value="">Field default</option><option value="short">Short (1.25M, 36.0k)</option><option value="full">Every digit (1,250,000)</option><option value="thousands">Thousands (1250k)</option><option value="millions">Millions (1.25M)</option><option value="percent">Percent (0.95 as 95%)</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gauge-value-decimals">Decimals</label>
+      <div class="control"><select id="gauge-value-decimals" data-setting="value_decimals"><option value="">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gauge-value-unit">Unit</label>
+      <div class="control"><select id="gauge-value-unit" data-setting="value_unit"><option value="">Auto (% only)</option><option value="show">Show</option><option value="hide">Hide</option></select></div>
+    </div>
+    <p class="hint">A value shortened with k or M shows no unit.</p>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="value_color" data-default="role:value"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label>Label</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="gauge-label-show" data-setting="label_show" data-default="true"><span>Show the label</span></span></div>
+    </div>
+    <div class="row">
+      <label for="gauge-label-text">Text</label>
+      <div class="control"><input type="text" id="gauge-label-text" data-setting="label_text" placeholder="The field's own label"></div>
+    </div>
+    <div class="row">
+      <label for="gauge-label-pos">Position</label>
+      <div class="control"><select id="gauge-label-pos" data-setting="label_pos" data-same="top:"><option value="">Top edge (default)</option><option value="above">Above the value</option><option value="bottom">Below the value</option><option value="bottom_edge">Bottom edge</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gauge-label-align">Align</label>
+      <div class="control"><select id="gauge-label-align" data-setting="label_align"><option value="">Auto (centred)</option><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gauge-label-size">Size</label>
+      <div class="control"><select id="gauge-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="label_color" data-default="role:label"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Thresholds</summary>
+    <div class="row">
+      <label for="gauge-zones">Thresholds</label>
+      <div class="control"><select id="gauge-zones" data-setting="zones"><option value="">Auto</option><option value="custom">Custom</option><option value="off">Off</option></select></div>
+    </div>
+    <p class="hint" data-show-when="zones=" data-zones-summary></p>
+    <div class="row" data-show-when="zones=custom">
+      <label for="gauge-warn-low">Warning</label>
+      <div class="control"><span class="pair"><input type="text" id="gauge-warn-low" data-setting="warn_low" placeholder="at or below"><input type="text" id="gauge-warn-high" data-setting="warn_high" placeholder="at or above"></span></div>
+    </div>
+    <div class="row" data-show-when="zones=custom">
+      <label for="gauge-danger-low">Danger</label>
+      <div class="control"><span class="pair"><input type="text" id="gauge-danger-low" data-setting="danger_low" placeholder="at or below"><input type="text" id="gauge-danger-high" data-setting="danger_high" placeholder="at or above"></span></div>
+    </div>
+    <div class="row" data-show-when="zones=custom">
+      <label for="gauge-crit-low">Critical</label>
+      <div class="control"><span class="pair"><input type="text" id="gauge-crit-low" data-setting="crit_low" placeholder="at or below"><input type="text" id="gauge-crit-high" data-setting="crit_high" placeholder="at or above"></span></div>
+    </div>
+    <p class="hint" data-show-when="zones=custom">In the units on the key. Leave a box empty to skip it.</p>
+    <div class="row" data-show-when="zones=,custom">
+      <label>Warning colour</label>
+      <div class="control"><span data-colour data-setting="warn_color" data-default="role:caution"></span></div>
+    </div>
+    <div class="row" data-show-when="zones=,custom">
+      <label>Danger colour</label>
+      <div class="control"><span data-colour data-setting="danger_color" data-default="role:danger"></span></div>
+    </div>
+    <div class="row" data-show-when="zones=,custom">
+      <label>Critical colour</label>
+      <div class="control"><span data-colour data-setting="crit_color" data-default="role:danger"></span></div>
+    </div>
+    <div class="row" data-show-when="zones=,custom">
+      <label for="gauge-crit-effect">Critical effect</label>
+      <div class="control"><select id="gauge-crit-effect" data-setting="crit_effect"><option value="">Blink</option><option value="pulse">Pulse</option><option value="steady">Steady</option></select></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="gauge-press-kind">Does</label>
+      <div class="control"><select id="gauge-press-kind" data-setting="press_kind"><option value="">Nothing</option><option value="game">Fire a game action</option><option value="keys">Send a keyboard shortcut</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gauge-feedback">Feedback</label>
+      <div class="control"><select id="gauge-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row" data-holdable-only hidden>
+      <label for="gauge-hold">Hold for</label>
+      <div class="control"><select id="gauge-hold" data-setting="press_hold"><option value="">Tap</option><option value="500">0.5 s</option><option value="1000">1 s</option><option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option><option value="held">As long as the key is held</option></select></div>
+    </div>
+    <div class="row" data-show-when="press_kind=game">
+      <label for="gauge-press-action">Action</label>
+      <div class="control"><select id="gauge-press-action" data-setting="press_action" data-actions="optional"></select></div>
+    </div>
+    <p class="hint" id="gauge-press-action-hint" data-show-when="press_kind=game"></p>
+    <div class="row" data-show-when="press_kind=keys">
+      <label for="gauge-press-keys">Shortcut</label>
+      <div class="control"><input type="text" id="gauge-press-keys" data-setting="press_keys" placeholder="Ctrl+Shift+F5"></div>
+    </div>
+    <p class="hint" data-show-when="press_kind=keys">Windows only. Goes to the window in focus. Ctrl, Shift or Alt plus one key, such as a letter, F1 to F24, Num0 to Num9, an arrow or PgUp.</p>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="gauge-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="gauge-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="gauge-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="gauge-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="gauge-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="gauge-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="gauge-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="gauge-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="gauge-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Boost — output, reserves and critical in one key ------------------------------------------ -->
+<section data-action="org.sc-opendeck.plugin.boost" hidden>
+  <p class="notice">Shows boost output while it spools, then the reserves while it runs.</p>
+
+  <details class="group" open>
+    <summary>Phases</summary>
+    <div class="row">
+      <label for="boost-switch">Switch to reserves</label>
+      <div class="control"><select id="boost-switch" data-setting="switch_at"><option value="">When output is full</option><option value="50">At half output</option><option value="1">As soon as output starts</option></select></div>
+    </div>
+    <div class="row">
+      <label for="boost-idle-show">At rest</label>
+      <div class="control"><select id="boost-idle-show" data-setting="idle_show"><option value="">Show reserves</option><option value="ready">Show the idle label only</option></select></div>
+    </div>
+    <div class="row">
+      <label for="boost-critical-effect">Critical</label>
+      <div class="control"><select id="boost-critical-effect" data-setting="critical_effect"><option value="">Blink</option><option value="pulse">Pulse</option><option value="steady">Steady</option></select></div>
+    </div>
+    <div class="row">
+      <label for="boost-recharge-effect">Recharging</label>
+      <div class="control"><select id="boost-recharge-effect" data-setting="recharge_effect"><option value="">Pulse</option><option value="blink">Blink</option><option value="steady">Steady</option></select></div>
+    </div>
+    <div class="row">
+      <label>Critical at rest</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="boost-critical-at-rest" data-setting="critical_at_rest" data-default="false"><span>Show critical while recharging, not just while boosting</span></span></div>
+    </div>
+    <p class="subhead">Label and colour for each phase</p>
+    <div class="row">
+      <label for="boost-idle-label">Idle</label>
+      <div class="control"><span class="pair"><input type="text" id="boost-idle-label" data-setting="idle_label" placeholder="BOOST"><span data-colour data-setting="idle_color" data-default="role:label"></span></span></div>
+    </div>
+    <div class="row">
+      <label for="boost-spool-label">Spooling</label>
+      <div class="control"><span class="pair"><input type="text" id="boost-spool-label" data-setting="spool_label" placeholder="SPOOL"><span data-colour data-setting="spool_color" data-default="role:caution"></span></span></div>
+    </div>
+    <div class="row">
+      <label for="boost-active-label">Active</label>
+      <div class="control"><span class="pair"><input type="text" id="boost-active-label" data-setting="active_label" placeholder="BOOST"><span data-colour data-setting="active_color" data-default="role:accent"></span></span></div>
+    </div>
+    <div class="row">
+      <label for="boost-critical-label">Critical</label>
+      <div class="control"><span class="pair"><input type="text" id="boost-critical-label" data-setting="critical_label" placeholder="BOOST LOW"><span data-colour data-setting="critical_color" data-default="role:danger"></span></span></div>
+    </div>
+    <div class="row">
+      <label for="boost-recharge-label">Recharging</label>
+      <div class="control"><span class="pair"><input type="text" id="boost-recharge-label" data-setting="recharge_label" placeholder="RECHARGE"><span data-colour data-setting="recharge_color" data-default="role:charge"></span></span></div>
+    </div>
+    <div class="row">
+      <label></label>
+      <div class="control"><button type="button" data-reset-colours>Reset colours</button></div>
+    </div>
+  </details>
+  <details class="group" open>
+    <summary>Visual</summary>
+    <div class="row">
+      <label for="boost-visual">Visual</label>
+      <div class="control"><select id="boost-visual" data-setting="visual"><option value="">Progress bar</option><option value="ring">Progress ring</option><option value="none">None (value only)</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=,progress">
+      <label for="boost-layout">Layout</label>
+      <div class="control"><select id="boost-layout" data-setting="progress_layout"><option value="">Bar under the value</option><option value="over">Bar over the value</option><option value="side">Side column</option><option value="fill">Fill the key</option><option value="edge">Edge strip</option><option value="frame">Round the frame</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=,progress,ring">
+      <label for="boost-progress-style">Style</label>
+      <div class="control"><select id="boost-progress-style" data-setting="progress_style"><option value="">Solid</option><option value="segments">Squares</option><option value="fine">Fine ticks</option><option value="gradient">Gradient</option><option value="outline">Outline</option><option value="glow">Glow</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=,progress,ring&progress_style=segments,fine">
+      <label for="boost-square-size">Squares</label>
+      <div class="control"><select id="boost-square-size" data-setting="square_size"><option value="">Auto</option><option value="xs">Tiny</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Huge</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=,progress">
+      <label for="boost-bar-size">Size</label>
+      <div class="control"><select id="boost-bar-size" data-setting="bar_size"><option value="">Normal</option><option value="thin">Thin</option><option value="thick">Thick</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=,progress,ring">
+      <label for="boost-corners">Corners</label>
+      <div class="control"><select id="boost-corners" data-setting="bar_corners"><option value="">Rounded</option><option value="square">Square</option></select></div>
+    </div>
+    <div class="row" data-show-when="visual=,progress">
+      <label for="boost-dir">Direction</label>
+      <div class="control"><select id="boost-dir" data-setting="progress_dir"><option value="">Left to right</option><option value="rtl">Right to left</option><option value="btt">Bottom to top</option><option value="ttb">Top to bottom</option></select></div>
+    </div>
+    <div class="row">
+      <label>Track colour</label>
+      <div class="control"><span data-colour data-setting="track_color" data-default="role:track"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Value</summary>
+    <div class="row">
+      <label>Value</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="boost-value-show" data-setting="value_show" data-default="true"><span>Show the value</span></span></div>
+    </div>
+    <div class="row">
+      <label>Percent</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="boost-percent" data-setting="percent" data-default="true"><span>Show a % sign</span></span></div>
+    </div>
+    <div class="row">
+      <label for="boost-value-size">Size</label>
+      <div class="control"><select id="boost-value-size" data-setting="value_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label for="boost-value-font">Font</label>
+      <div class="control"><select id="boost-value-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="value_color" data-default="role:value"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label>Label</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="boost-label-show" data-setting="label_show" data-default="true"><span>Show the label</span></span></div>
+    </div>
+    <div class="row">
+      <label for="boost-label-pos">Position</label>
+      <div class="control"><select id="boost-label-pos" data-setting="label_pos" data-same="top:"><option value="">Top edge (default)</option><option value="above">Above the value</option><option value="bottom">Below the value</option><option value="bottom_edge">Bottom edge</option></select></div>
+    </div>
+    <div class="row">
+      <label for="boost-label-align">Align</label>
+      <div class="control"><select id="boost-label-align" data-setting="label_align"><option value="">Auto (centred)</option><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></div>
+    </div>
+    <div class="row">
+      <label for="boost-label-size">Size</label>
+      <div class="control"><select id="boost-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="label_color" data-default="role:label"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="boost-press-kind">Does</label>
+      <div class="control"><select id="boost-press-kind" data-setting="press_kind"><option value="">Nothing</option><option value="game">Fire a game action</option><option value="keys">Send a keyboard shortcut</option></select></div>
+    </div>
+    <div class="row">
+      <label for="boost-feedback">Feedback</label>
+      <div class="control"><select id="boost-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row" data-holdable-only hidden>
+      <label for="boost-hold">Hold for</label>
+      <div class="control"><select id="boost-hold" data-setting="press_hold"><option value="">Tap</option><option value="500">0.5 s</option><option value="1000">1 s</option><option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option><option value="held">As long as the key is held</option></select></div>
+    </div>
+    <div class="row" data-show-when="press_kind=game">
+      <label for="boost-press-action">Action</label>
+      <div class="control"><select id="boost-press-action" data-setting="press_action" data-actions="optional"></select></div>
+    </div>
+    <p class="hint" id="boost-press-action-hint" data-show-when="press_kind=game"></p>
+    <div class="row" data-show-when="press_kind=keys">
+      <label for="boost-press-keys">Shortcut</label>
+      <div class="control"><input type="text" id="boost-press-keys" data-setting="press_keys" placeholder="Ctrl+Shift+F5"></div>
+    </div>
+    <p class="hint" data-show-when="press_kind=keys">Windows only. Goes to the window in focus. Ctrl, Shift or Alt plus one key, such as a letter, F1 to F24, Num0 to Num9, an arrow or PgUp.</p>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="boost-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="boost-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="boost-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="boost-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="boost-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="boost-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="boost-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="boost-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="boost-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Annunciator ----------------------------------------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.annunciator" hidden>
+  <div class="row">
+    <label for="annunciator-system">System</label>
+    <div class="control">
+      <select id="annunciator-system" data-setting="field_id" data-annunciators></select>
+    </div>
+  </div>
+
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label for="annunciator-label">Name</label>
+      <div class="control"><input type="text" id="annunciator-label" data-setting="label_text" placeholder="The system's name"></div>
+    </div>
+    <div class="row">
+      <label for="annunciator-label-size">Size</label>
+      <div class="control"><select id="annunciator-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label for="annunciator-font">Font</label>
+      <div class="control"><select id="annunciator-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <p class="hint">Leave all three empty for the stock lamp.</p>
+  </details>
+  <details class="group">
+    <summary>Images</summary>
+    <div class="row">
+      <label for="annunciator-image-off">Off</label>
+      <div class="control"><span class="pair"><input type="text" id="annunciator-image-off" data-setting="image_off" placeholder="The stock lamp"><input type="file" id="annunciator-image-off-file" accept=".png,image/png" data-file-for="image_off" hidden><button type="button" data-pick="annunciator-image-off-file">…</button><button type="button" data-clear="image_off">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="annunciator-image-nominal">Nominal</label>
+      <div class="control"><span class="pair"><input type="text" id="annunciator-image-nominal" data-setting="image_nominal" placeholder="The stock lamp"><input type="file" id="annunciator-image-nominal-file" accept=".png,image/png" data-file-for="image_nominal" hidden><button type="button" data-pick="annunciator-image-nominal-file">…</button><button type="button" data-clear="image_nominal">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="annunciator-image-caution">Caution</label>
+      <div class="control"><span class="pair"><input type="text" id="annunciator-image-caution" data-setting="image_caution" placeholder="The stock lamp"><input type="file" id="annunciator-image-caution-file" accept=".png,image/png" data-file-for="image_caution" hidden><button type="button" data-pick="annunciator-image-caution-file">…</button><button type="button" data-clear="image_caution">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="annunciator-image-warning">Warning</label>
+      <div class="control"><span class="pair"><input type="text" id="annunciator-image-warning" data-setting="image_warning" placeholder="The stock lamp"><input type="file" id="annunciator-image-warning-file" accept=".png,image/png" data-file-for="image_warning" hidden><button type="button" data-pick="annunciator-image-warning-file">…</button><button type="button" data-clear="image_warning">✕</button></span></div>
+    </div>
+    <p class="hint">Your own .png for each state. Caution and Warning flash.</p>
+  </details>
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="annunciator-press-kind">Does</label>
+      <div class="control"><select id="annunciator-press-kind" data-setting="press_kind"><option value="">Nothing</option><option value="game">Fire a game action</option><option value="keys">Send a keyboard shortcut</option></select></div>
+    </div>
+    <div class="row">
+      <label for="annunciator-feedback">Feedback</label>
+      <div class="control"><select id="annunciator-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row" data-holdable-only hidden>
+      <label for="annunciator-hold">Hold for</label>
+      <div class="control"><select id="annunciator-hold" data-setting="press_hold"><option value="">Tap</option><option value="500">0.5 s</option><option value="1000">1 s</option><option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option><option value="held">As long as the key is held</option></select></div>
+    </div>
+    <div class="row" data-show-when="press_kind=game">
+      <label for="annunciator-press-action">Action</label>
+      <div class="control"><select id="annunciator-press-action" data-setting="press_action" data-actions="optional"></select></div>
+    </div>
+    <p class="hint" id="annunciator-press-action-hint" data-show-when="press_kind=game"></p>
+    <div class="row" data-show-when="press_kind=keys">
+      <label for="annunciator-press-keys">Shortcut</label>
+      <div class="control"><input type="text" id="annunciator-press-keys" data-setting="press_keys" placeholder="Ctrl+Shift+F5"></div>
+    </div>
+    <p class="hint" data-show-when="press_kind=keys">Windows only. Goes to the window in focus. Ctrl, Shift or Alt plus one key, such as a letter, F1 to F24, Num0 to Num9, an arrow or PgUp.</p>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="annunciator-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="annunciator-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="annunciator-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="annunciator-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="annunciator-opacity">Icon opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="annunciator-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="100"><output data-output-for="annunciator-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label for="annunciator-blend">Icon blend</label>
+      <div class="control"><select id="annunciator-blend" data-setting="art_blend"><option value="">Auto</option><option value="normal">Normal</option><option value="screen">Screen (no black square)</option></select></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="annunciator-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="annunciator-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Game: the emblem by link and session, or the frame rate ----------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.status" hidden>
+  <p class="notice">Shows the connection and game state, or the frame rate. A press steps through the views, or reconnects when the game is not connected.</p>
+  <p class="hint">Frame rates need <code>server.game.telemetry.debug.displayinfo=1</code> in <code>user.cfg</code>.</p>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="gk-view">Starts on</label>
+      <div class="control"><select id="gk-view" data-setting="gk_view"><option value="">Emblem</option><option value="fps">FPS</option><option value="sfps">Server FPS</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gk-window">FPS history</label>
+      <div class="control"><select id="gk-window" data-setting="gm_window"><option value="">30 s</option><option value="10">10 s</option><option value="60">60 s</option><option value="300">5 min</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gk-low-fps">Low under</label>
+      <div class="control"><input type="number" id="gk-low-fps" data-setting="gm_low_fps" min="0" max="1000" step="1" placeholder="30"> FPS</div>
+    </div>
+    <div class="row">
+      <label for="gk-low-secs">For</label>
+      <div class="control"><input type="number" id="gk-low-secs" data-setting="gm_low_secs" min="0" max="600" step="1" placeholder="3"> s</div>
+    </div>
+    <div class="row">
+      <label for="gk-font">Font</label>
+      <div class="control"><select id="gk-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option><option value="vt323">VT323</option></select></div>
+    </div>
+    <div class="row">
+      <label>Frame</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="gk-frame" data-setting="gm_frame" data-default="true"><span>Border round the key</span></span></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="gm_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label>Demo colour</label>
+      <div class="control"><span data-colour data-setting="gk_demo_color" data-default="role:caution"></span></div>
+    </div>
+    <p class="hint">Frame rates show only in game. Elsewhere the key shows the emblem.</p>
+  </details>
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label for="gk-label">Text</label>
+      <div class="control"><input type="text" id="gk-label" data-setting="label_text" placeholder="FPS"></div>
+    </div>
+    <div class="row">
+      <label for="gk-label-size">Size</label>
+      <div class="control"><select id="gk-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="label_color" data-default="role:label"></span></div>
+    </div>
+    <p class="hint">For the FPS view. The server view always reads SERVER.</p>
+  </details>
+  <details class="group">
+    <summary>Effects</summary>
+    <div class="row">
+      <label for="status-fx-connected">Connected</label>
+      <div class="control"><select id="status-fx-connected" data-setting="status_fx_connected"><option value="">Steady (default)</option><option value="breathe">Breathe</option><option value="blink">Blink</option></select></div>
+    </div>
+    <div class="row">
+      <label for="status-fx-stale">Stale</label>
+      <div class="control"><select id="status-fx-stale" data-setting="status_fx_stale"><option value="">Breathe (default)</option><option value="steady">Steady</option><option value="blink">Blink</option></select></div>
+    </div>
+    <div class="row">
+      <label for="status-fx-offline">Offline</label>
+      <div class="control"><select id="status-fx-offline" data-setting="status_fx_offline"><option value="">Steady (default)</option><option value="breathe">Breathe</option><option value="blink">Blink</option></select></div>
+    </div>
+    <p class="hint">Connected includes loading and the menus. Offline includes a game that is starting.</p>
+  </details>
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="status-press-kind">Does</label>
+      <div class="control"><select id="status-press-kind" data-setting="press_kind"><option value="">Step the views; reconnect when no frames arrive</option><option value="reconnect">Reconnect to the game</option><option value="game">Fire a game action</option><option value="keys">Send a keyboard shortcut</option></select></div>
+    </div>
+    <div class="row">
+      <label for="status-feedback">Feedback</label>
+      <div class="control"><select id="status-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row" data-holdable-only hidden>
+      <label for="status-hold">Hold for</label>
+      <div class="control"><select id="status-hold" data-setting="press_hold"><option value="">Tap</option><option value="500">0.5 s</option><option value="1000">1 s</option><option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option><option value="held">As long as the key is held</option></select></div>
+    </div>
+    <div class="row" data-show-when="press_kind=game">
+      <label for="status-press-action">Action</label>
+      <div class="control"><select id="status-press-action" data-setting="press_action" data-actions="optional"></select></div>
+    </div>
+    <p class="hint" id="status-press-action-hint" data-show-when="press_kind=game"></p>
+    <div class="row" data-show-when="press_kind=keys">
+      <label for="status-press-keys">Shortcut</label>
+      <div class="control"><input type="text" id="status-press-keys" data-setting="press_keys" placeholder="Ctrl+Shift+F5"></div>
+    </div>
+    <p class="hint" data-show-when="press_kind=keys">Windows only. Goes to the window in focus. Ctrl, Shift or Alt plus one key, such as a letter, F1 to F24, Num0 to Num9, an arrow or PgUp.</p>
+  </details>
+  <details class="group">
+    <summary>Background</summary>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="status-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Master mode ------------------------------------------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.master-mode" hidden>
+  <p class="notice">Shows the ship's master mode. Pulses while the mode changes.</p>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="mm-words">Words</label>
+      <div class="control"><select id="mm-words" data-setting="mm_words"><option value="">Short (NAV, SCM, SMP)</option><option value="full">Full (NAVIGATION)</option></select></div>
+    </div>
+    <div class="row">
+      <label for="mm-font">Font</label>
+      <div class="control"><select id="mm-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <div class="row">
+      <label>Strip</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="mm-strip" data-setting="mm_strip" data-default="true"><span>NAV · SCM · SMP along the bottom</span></span></div>
+    </div>
+    <div class="row">
+      <label>Frame</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="mm-frame" data-setting="mm_frame" data-default="true"><span>Frame in the mode's colour</span></span></div>
+    </div>
+    <div class="row">
+      <label>Border trace</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="mm-trace" data-setting="trace" data-default="true"><span>A light runs round the border while the new mode spools</span></span></div>
+    </div>
+    <div class="row" data-show-when="trace=,true">
+      <label>Trace colour</label>
+      <div class="control"><span data-colour data-setting="trace_color" data-default="role:active"></span></div>
+    </div>
+    <div class="row">
+      <label>Navigation</label>
+      <div class="control"><span data-colour data-setting="nav_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label>SCM</label>
+      <div class="control"><span data-colour data-setting="scm_color" data-default="role:caution"></span></div>
+    </div>
+    <div class="row">
+      <label>SMP</label>
+      <div class="control"><span data-colour data-setting="stealth_color" data-default="role:mode"></span></div>
+    </div>
+    <div class="row">
+      <label></label>
+      <div class="control"><button type="button" data-reset-colours>Reset colours</button></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label>Label</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="mm-label-show" data-setting="label_show" data-default="true"><span>Show above the mode</span></span></div>
+    </div>
+    <div class="row">
+      <label for="mm-label">Text</label>
+      <div class="control"><input type="text" id="mm-label" data-setting="label_text" placeholder="MASTR"></div>
+    </div>
+    <div class="row">
+      <label for="mm-label-size">Size</label>
+      <div class="control"><select id="mm-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="label_color" data-default="role:label"></span></div>
+    </div>
+  </details>
+  <details class="group" open>
+    <summary>On press</summary>
+    <div class="row">
+      <label for="mm-press">Does</label>
+      <div class="control"><select id="mm-press" data-setting="mm_press"><option value="">Cycle through the modes</option><option value="nav_scm">Switch between Navigation and SCM</option><option value="nav">Navigation</option><option value="scm">SCM</option></select></div>
+    </div>
+    <div class="row">
+      <label for="mm-feedback">Feedback</label>
+      <div class="control"><select id="mm-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="mm-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="mm-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="mm-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="mm-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="mm-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="mm-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="mm-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="mm-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="mm-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Operator mode ----------------------------------------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.operator-mode" hidden>
+  <p class="notice">Shows the operator mode of your seat, or --- when you are not seated.</p>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="om-view">Show</label>
+      <div class="control"><select id="om-view" data-setting="om_view"><option value="">The mode's name</option><option value="icon">The mode's icon</option><option value="icon_word">Icon and name</option></select></div>
+    </div>
+    <div class="row">
+      <label for="om-words">Words</label>
+      <div class="control"><select id="om-words" data-setting="om_words"><option value="">Short (GUNS, SCAN, QT)</option><option value="full">Full (COMBAT, SCANNING)</option></select></div>
+    </div>
+    <div class="row">
+      <label for="om-font">Font</label>
+      <div class="control"><select id="om-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <div class="row">
+      <label>Frame</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="om-frame" data-setting="om_frame" data-default="true"><span>Frame in the mode's colour</span></span></div>
+    </div>
+    <div class="row">
+      <label>Colours</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="om-tint" data-setting="om_tint" data-default="true"><span>A colour per mode, else the single colour</span></span></div>
+    </div>
+    <div class="row">
+      <label>Single colour</label>
+      <div class="control"><span data-colour data-setting="om_color" data-default="role:accent"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label>Label</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="om-label-show" data-setting="label_show" data-default="true"><span>Show above the reading</span></span></div>
+    </div>
+    <div class="row">
+      <label for="om-label">Text</label>
+      <div class="control"><input type="text" id="om-label" data-setting="label_text" placeholder="OPER"></div>
+    </div>
+    <div class="row">
+      <label for="om-label-size">Size</label>
+      <div class="control"><select id="om-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="label_color" data-default="role:label"></span></div>
+    </div>
+  </details>
+  <details class="group" data-show-when="om_view=icon,icon_word">
+    <summary>Images</summary>
+    <div class="row">
+      <label for="om-img-flight">Flight</label>
+      <div class="control"><span class="pair"><input type="text" id="om-img-flight" data-setting="om_img_flight" placeholder="The game's icon, or a .png"><input type="file" id="om-img-flight-file" accept=".png,image/png" data-file-for="om_img_flight" hidden><button type="button" data-pick="om-img-flight-file">…</button><button type="button" data-clear="om_img_flight">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="om-img-guns">Guns</label>
+      <div class="control"><span class="pair"><input type="text" id="om-img-guns" data-setting="om_img_guns" placeholder="The game's icon, or a .png"><input type="file" id="om-img-guns-file" accept=".png,image/png" data-file-for="om_img_guns" hidden><button type="button" data-pick="om-img-guns-file">…</button><button type="button" data-clear="om_img_guns">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="om-img-turret">Turret</label>
+      <div class="control"><span class="pair"><input type="text" id="om-img-turret" data-setting="om_img_turret" placeholder="The game's icon, or a .png"><input type="file" id="om-img-turret-file" accept=".png,image/png" data-file-for="om_img_turret" hidden><button type="button" data-pick="om-img-turret-file">…</button><button type="button" data-clear="om_img_turret">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="om-img-missile">Missiles</label>
+      <div class="control"><span class="pair"><input type="text" id="om-img-missile" data-setting="om_img_missile" placeholder="The game's icon, or a .png"><input type="file" id="om-img-missile-file" accept=".png,image/png" data-file-for="om_img_missile" hidden><button type="button" data-pick="om-img-missile-file">…</button><button type="button" data-clear="om_img_missile">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="om-img-scan">Scanning</label>
+      <div class="control"><span class="pair"><input type="text" id="om-img-scan" data-setting="om_img_scan" placeholder="The game's icon, or a .png"><input type="file" id="om-img-scan-file" accept=".png,image/png" data-file-for="om_img_scan" hidden><button type="button" data-pick="om-img-scan-file">…</button><button type="button" data-clear="om_img_scan">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="om-img-mining">Mining</label>
+      <div class="control"><span class="pair"><input type="text" id="om-img-mining" data-setting="om_img_mining" placeholder="The game's icon, or a .png"><input type="file" id="om-img-mining-file" accept=".png,image/png" data-file-for="om_img_mining" hidden><button type="button" data-pick="om-img-mining-file">…</button><button type="button" data-clear="om_img_mining">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="om-img-quantum">Quantum</label>
+      <div class="control"><span class="pair"><input type="text" id="om-img-quantum" data-setting="om_img_quantum" placeholder="The game's icon, or a .png"><input type="file" id="om-img-quantum-file" accept=".png,image/png" data-file-for="om_img_quantum" hidden><button type="button" data-pick="om-img-quantum-file">…</button><button type="button" data-clear="om_img_quantum">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="om-img-refuel">Refuel</label>
+      <div class="control"><span class="pair"><input type="text" id="om-img-refuel" data-setting="om_img_refuel" placeholder="The game's icon, or a .png"><input type="file" id="om-img-refuel-file" accept=".png,image/png" data-file-for="om_img_refuel" hidden><button type="button" data-pick="om-img-refuel-file">…</button><button type="button" data-clear="om_img_refuel">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="om-img-salvage">Salvage</label>
+      <div class="control"><span class="pair"><input type="text" id="om-img-salvage" data-setting="om_img_salvage" placeholder="The game's icon, or a .png"><input type="file" id="om-img-salvage-file" accept=".png,image/png" data-file-for="om_img_salvage" hidden><button type="button" data-pick="om-img-salvage-file">…</button><button type="button" data-clear="om_img_salvage">✕</button></span></div>
+    </div>
+    <p class="hint">A .png of your own replaces the game's icon, in its own colours.</p>
+  </details>
+  <details class="group" open>
+    <summary>On press</summary>
+    <div class="row">
+      <label for="om-press">Does</label>
+      <div class="control"><select id="om-press" data-setting="om_press"><option value="">Next mode</option><option value="back">Previous mode</option><option value="flight">Flight</option><option value="guns">Guns</option><option value="scan">Scanning</option><option value="mining">Mining</option><option value="salvage">Salvage</option><option value="quantum">Quantum</option><option value="refuel">Refuel</option></select></div>
+    </div>
+    <div class="row">
+      <label for="om-feedback">Feedback</label>
+      <div class="control"><select id="om-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="om-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="om-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="om-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="om-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="om-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="om-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="om-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="om-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="om-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Quantum drive ----------------------------------------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.quantum-drive" hidden>
+  <p class="notice">Shows the quantum drive state and destination, or --- if the ship has no quantum drive.</p>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="qt-font">Font</label>
+      <div class="control"><select id="qt-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option><option value="vt323">VT323</option></select></div>
+    </div>
+    <div class="row">
+      <label>Progress</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="qt-bars" data-setting="qt_bars" data-default="true"><span>Spool and calibration percentages</span></span></div>
+    </div>
+    <div class="row">
+      <label for="qt-flight">In flight</label>
+      <div class="control"><select id="qt-flight" data-setting="qt_flight"><option value="">Countdown first, distance below</option><option value="distance">Distance first, countdown below</option></select></div>
+    </div>
+    <div class="row">
+      <label>Destination</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="qt-dest" data-setting="qt_show_dest" data-default="true"><span>Destination name</span></span></div>
+    </div>
+    <div class="row">
+      <label>Frame</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="qt-frame" data-setting="qt_frame" data-default="true"><span>Border shows the drive's progress</span></span></div>
+    </div>
+    <div class="row">
+      <label>Ready</label>
+      <div class="control"><span data-colour data-setting="qt_ready_color" data-default="role:ready"></span></div>
+    </div>
+    <div class="row">
+      <label>Spooling</label>
+      <div class="control"><span data-colour data-setting="qt_active_color" data-default="role:active"></span></div>
+    </div>
+    <div class="row">
+      <label>Aligning</label>
+      <div class="control"><span data-colour data-setting="qt_align_color" data-default="role:caution"></span></div>
+    </div>
+    <div class="row">
+      <label>Travelling</label>
+      <div class="control"><span data-colour data-setting="qt_travel_color" data-default="role:mode"></span></div>
+    </div>
+    <div class="row">
+      <label></label>
+      <div class="control"><button type="button" data-reset-colours>Reset colours</button></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label>Label</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="qt-label-show" data-setting="label_show" data-default="true"><span>Show above the reading</span></span></div>
+    </div>
+    <div class="row">
+      <label for="qt-label">Text</label>
+      <div class="control"><input type="text" id="qt-label" data-setting="label_text" placeholder="QDRIVE"></div>
+    </div>
+    <div class="row">
+      <label for="qt-label-size">Size</label>
+      <div class="control"><select id="qt-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="label_color" data-default="role:label"></span></div>
+    </div>
+  </details>
+  <details class="group" open>
+    <summary>On press</summary>
+    <div class="row">
+      <label for="qt-press">Does</label>
+      <div class="control"><select id="qt-press" data-setting="qt_press" data-actions="nothing" data-default="v_toggle_qdrive_engagement"></select></div>
+    </div>
+    <div class="row">
+      <label for="qt-feedback">Feedback</label>
+      <div class="control"><select id="qt-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+    <p class="hint" id="qt-press-hint"></p>
+    <p class="hint">By default a press turns the quantum drive on or off. To jump, hold the game's own key.</p>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="qt-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="qt-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="qt-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="qt-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="qt-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="qt-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="qt-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="qt-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="qt-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Navigation — where the player is, on a key ----------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.navigation" hidden>
+  <p class="notice">Shows where you are and what it is part of. Press to zoom out one level. Hold to come back.</p>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="nk-font">Font</label>
+      <div class="control"><select id="nk-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option><option value="vt323">VT323</option></select></div>
+    </div>
+    <div class="row">
+      <label>Moves</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="nk-animate" data-setting="nk_animate" data-default="true"><span>Animate entering and leaving a place</span></span></div>
+    </div>
+    <div class="row">
+      <label>Frame</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="nk-frame" data-setting="nk_frame" data-default="true"><span>Border lights up on a move</span></span></div>
+    </div>
+    <div class="row">
+      <label>Accent</label>
+      <div class="control"><span data-colour data-setting="nk_color" data-default="role:accent"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="nk-feedback">Feedback</label>
+      <div class="control"><select id="nk-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="nk-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="nk-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="nk-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="nk-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="nk-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="nk-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="nk-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="nk-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="nk-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Mission — the tracked contract on a key ------------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.mission" hidden>
+  <p class="notice">Shows the contract you track: objectives done, the time left, and a flash when an objective completes.</p>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="ms-font">Font</label>
+      <div class="control"><select id="ms-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option><option value="vt323">VT323</option></select></div>
+    </div>
+    <div class="row">
+      <label for="ms-progress">Progress</label>
+      <div class="control"><select id="ms-progress" data-setting="ms_progress"><option value="">One cell per objective</option><option value="border">The border fills as objectives are done</option></select></div>
+    </div>
+    <div class="row">
+      <label for="ms-critical">Hurry under</label>
+      <div class="control"><input type="number" id="ms-critical" data-setting="ms_critical" min="0" max="86400" step="10" placeholder="120"> s</div>
+    </div>
+    <div class="row">
+      <label>Frame</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="ms-frame" data-setting="ms_frame" data-default="true"><span>Border round the key</span></span></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="ms_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label>Objectives</label>
+      <div class="control"><span data-colour data-setting="ms_obj_color" data-default="#eec65a"></span></div>
+    </div>
+    <div class="row">
+      <label></label>
+      <div class="control"><button type="button" data-reset-colours>Reset colours</button></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label>Label</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="ms-label-show" data-setting="label_show" data-default="true"><span>Show above the reading</span></span></div>
+    </div>
+    <div class="row">
+      <label for="ms-label">Text</label>
+      <div class="control"><input type="text" id="ms-label" data-setting="label_text" placeholder="MISSION"></div>
+    </div>
+    <div class="row">
+      <label for="ms-label-size">Size</label>
+      <div class="control"><select id="ms-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="label_color" data-default="role:label"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="ms-press">Does</label>
+      <div class="control"><select id="ms-press" data-setting="ms_press" data-actions="nothing" data-default="none"></select></div>
+    </div>
+    <div class="row">
+      <label for="ms-feedback">Feedback</label>
+      <div class="control"><select id="ms-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+    <p class="hint" id="ms-press-hint"></p>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="ms-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="ms-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="ms-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="ms-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="ms-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="ms-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="ms-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="ms-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="ms-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+<section data-action="org.sc-opendeck.plugin.flight-instrument" hidden>
+  <p class="notice">Shows one flight instrument: heading, speed, altitude, radar altitude, vertical speed or atmosphere.</p>
+  <details class="group" open>
+    <summary>Instrument</summary>
+    <div class="row">
+      <label for="fi-metric">Shows</label>
+      <div class="control"><select id="fi-metric" data-setting="fi_metric"><option value="">Heading</option><option value="speed">Speed</option><option value="altitude">Altitude (sea level)</option><option value="radar">Radar altitude</option><option value="vertical">Vertical speed</option><option value="density">Atmospheric density</option></select></div>
+    </div>
+    <div class="row">
+      <label for="fi-display">Display</label>
+      <div class="control"><select id="fi-display" data-setting="fi_display"><option value="" data-show-when="fi_metric=,heading">Digits</option><option value="graphic" data-show-when="fi_metric=,heading">Scale</option><option value="tape" data-show-when="fi_metric=,heading">Tape</option><option value="compass" data-show-when="fi_metric=,heading">Compass</option><option value="rose" data-show-when="fi_metric=,heading">Compass rose</option><option value="" data-show-when="fi_metric=speed">Digits</option><option value="graphic" data-show-when="fi_metric=speed">Log arc</option><option value="tape" data-show-when="fi_metric=speed">Tape</option><option value="" data-show-when="fi_metric=altitude">Digits</option><option value="graphic" data-show-when="fi_metric=altitude">Scale with ground</option><option value="tape" data-show-when="fi_metric=altitude">Tape</option><option value="" data-show-when="fi_metric=radar">Digits</option><option value="graphic" data-show-when="fi_metric=radar">Log ladder</option><option value="tape" data-show-when="fi_metric=radar">Tape</option><option value="" data-show-when="fi_metric=vertical">Digits</option><option value="graphic" data-show-when="fi_metric=vertical">Zero bar</option><option value="tape" data-show-when="fi_metric=vertical">Tape</option><option value="" data-show-when="fi_metric=density">Digits</option><option value="graphic" data-show-when="fi_metric=density">Layers</option></select></div>
+    </div>
+    <div class="row" data-show-when="fi_metric=speed">
+      <label for="fi-spd-unit">Unit</label>
+      <div class="control"><select id="fi-spd-unit" data-setting="fi_spd_unit"><option value="">m/s</option><option value="kmh">km/h</option></select></div>
+    </div>
+    <div class="row" data-show-when="fi_metric=speed">
+      <label for="fi-spd-top">Bar full at</label>
+      <div class="control"><input type="number" id="fi-spd-top" data-setting="fi_spd_top" min="10" max="100000" step="50" placeholder="1500"> m/s</div>
+    </div>
+    <div class="row" data-show-when="fi_metric=density">
+      <label for="fi-atmo-ref">Reference</label>
+      <div class="control"><input type="number" id="fi-atmo-ref" data-setting="fi_atmo_ref" min="0.001" max="100" step="0.005" placeholder="1.225"> kg/m³</div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Look</summary>
+    <div class="row">
+      <label for="fi-font">Font</label>
+      <div class="control"><select id="fi-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option><option value="vt323">VT323</option></select></div>
+    </div>
+    <div class="row">
+      <label>Frame</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="fi-frame" data-setting="fi_frame" data-default="true"><span>Border round the key</span></span></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="fi_color" data-default="role:accent"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label>Label</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="fi-label-show" data-setting="label_show" data-default="true"><span>Show above the reading</span></span></div>
+    </div>
+    <div class="row">
+      <label for="fi-label">Text</label>
+      <div class="control"><input type="text" id="fi-label" data-setting="label_text" placeholder="The instrument's name"></div>
+    </div>
+    <div class="row">
+      <label for="fi-label-size">Size</label>
+      <div class="control"><select id="fi-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="label_color" data-default="role:label"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="fi-press">Does</label>
+      <div class="control"><select id="fi-press" data-setting="fi_press" data-actions="nothing" data-default="none"></select></div>
+    </div>
+    <div class="row">
+      <label for="fi-feedback">Feedback</label>
+      <div class="control"><select id="fi-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+    <p class="hint" id="fi-press-hint"></p>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="fi-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="fi-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="fi-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="fi-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="fi-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="fi-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="fi-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="fi-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="fi-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Pilot — the CrimeStat and the pilot's name ---------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.pilot" hidden>
+  <p class="notice">Shows your CrimeStat as the game's emblem, or your name with it, and an armistice badge inside an armistice zone.</p>
+  <details class="group" open>
+    <summary>Shows</summary>
+    <div class="row">
+      <label for="pl-view">View</label>
+      <div class="control"><select id="pl-view" data-setting="pl_view"><option value="">CrimeStat emblem</option><option value="name">Name and CrimeStat</option></select></div>
+    </div>
+    <div class="row">
+      <label>Seat</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="pl-seat" data-setting="pl_seat" data-default="false"><span>Show crew role and locomotion</span></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Look</summary>
+    <div class="row">
+      <label for="pl-font">Font</label>
+      <div class="control"><select id="pl-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option><option value="vt323">VT323</option></select></div>
+    </div>
+    <div class="row">
+      <label>Frame</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="pl-frame" data-setting="pl_frame" data-default="true"><span>Border round the key</span></span></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="pl_color" data-default="role:accent"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label>Label</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="pl-label-show" data-setting="label_show" data-default="true"><span>Show above the reading</span></span></div>
+    </div>
+    <div class="row">
+      <label for="pl-label">Text</label>
+      <div class="control"><input type="text" id="pl-label" data-setting="label_text" placeholder="CRIMESTAT or PILOT"></div>
+    </div>
+    <div class="row">
+      <label for="pl-label-size">Size</label>
+      <div class="control"><select id="pl-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="label_color" data-default="role:label"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="pl-press">Does</label>
+      <div class="control"><select id="pl-press" data-setting="pl_press" data-actions="nothing" data-default="none"></select></div>
+    </div>
+    <div class="row">
+      <label for="pl-feedback">Feedback</label>
+      <div class="control"><select id="pl-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+    <p class="hint" id="pl-press-hint"></p>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="pl-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="pl-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="pl-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="pl-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="pl-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="pl-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="pl-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="pl-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="pl-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Ship Status — one vital of the seated ship ---------------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.ship-status" hidden>
+  <p class="notice">One vital of the ship you are seated in: shields, hull, fuel, or all of them at a glance.</p>
+  <details class="group" open>
+    <summary>Shows</summary>
+    <div class="row">
+      <label for="ss-vital">Vital</label>
+      <div class="control"><select id="ss-vital" data-setting="ss_vital"><option value="">Ship (every vital)</option><option value="shields">Shields</option><option value="hull">Hull</option><option value="defence">Defence (shields and hull)</option><option value="fuel">Fuel</option><option value="h2">Hydrogen</option><option value="qt">Quantum fuel</option></select></div>
+    </div>
+    <div class="row">
+      <label for="ss-display">Display</label>
+      <div class="control"><select id="ss-display" data-setting="ss_display"><option value="" data-show-when="ss_vital=,ship">Summary (four vitals)</option><option value="name" data-show-when="ss_vital=,ship">Name (maker, model, variant)</option><option value="rings" data-show-when="ss_vital=,ship">Rings</option><option value="" data-show-when="ss_vital=shields">Faces</option><option value="per_face" data-show-when="ss_vital=shields">Per face</option><option value="cross" data-show-when="ss_vital=shields">Cross</option><option value="" data-show-when="ss_vital=hull">Number and ten cells</option><option value="" data-show-when="ss_vital=defence">Ship in the face ring</option><option value="" data-show-when="ss_vital=fuel">Tanks side by side</option><option value="twin_arcs" data-show-when="ss_vital=fuel">Twin arcs</option><option value="split" data-show-when="ss_vital=fuel">Split (draining tank marked)</option><option value="" data-show-when="ss_vital=h2,qt">E–F arc</option><option value="cells" data-show-when="ss_vital=h2,qt">Cell stack</option><option value="sight" data-show-when="ss_vital=h2,qt">Sight glass</option><option value="liquid" data-show-when="ss_vital=h2,qt">Liquid number</option><option value="dots" data-show-when="ss_vital=h2,qt">Dot matrix</option><option value="wedges" data-show-when="ss_vital=h2,qt">Clock wedges</option></select></div>
+    </div>
+    <p class="hint">Amber when low, blinking red when critical. A light runs round the border while shields recharge.</p>
+  </details>
+  <details class="group">
+    <summary>Look</summary>
+    <div class="row">
+      <label for="ss-font">Font</label>
+      <div class="control"><select id="ss-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option><option value="vt323">VT323</option></select></div>
+    </div>
+    <div class="row">
+      <label>Frame</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="ss-frame" data-setting="ss_frame" data-default="true"><span>Border round the key</span></span></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="ss_color" data-default="role:accent"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Label</summary>
+    <div class="row">
+      <label>Label</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="ss-label-show" data-setting="label_show" data-default="true"><span>Show above the reading</span></span></div>
+    </div>
+    <div class="row">
+      <label for="ss-label">Text</label>
+      <div class="control"><input type="text" id="ss-label" data-setting="label_text" placeholder="SHIP, SHLD, HULL…"></div>
+    </div>
+    <div class="row">
+      <label for="ss-label-size">Size</label>
+      <div class="control"><select id="ss-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="label_color" data-default="role:label"></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="ss-press">Does</label>
+      <div class="control"><select id="ss-press" data-setting="ss_press" data-actions="nothing" data-default="none"></select></div>
+    </div>
+    <div class="row">
+      <label for="ss-feedback">Feedback</label>
+      <div class="control"><select id="ss-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+    <p class="hint" id="ss-press-hint"></p>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="ss-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="ss-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="ss-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="ss-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="ss-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="ss-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="ss-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="ss-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="ss-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Profile Navigation — moves the deck between the pages of a StarDeck profile ------------------- -->
+<section data-action="org.sc-opendeck.plugin.page-nav" hidden>
+  <div class="row">
+    <label for="nav-kind">Key</label>
+    <div class="control"><select id="nav-kind" data-setting="nav_kind"><option value="">Page tab</option><option value="home">Home (first page)</option><option value="prev">Previous page</option><option value="next">Next page</option><option value="cycle">Page key (press for next, hold for home)</option><option value="current">Current page (press for home)</option></select></div>
+  </div>
+  <div class="row" data-show-when="nav_kind=">
+    <label for="nav-page">Opens page</label>
+    <div class="control"><input type="number" id="nav-page" data-setting="nav_page" min="1" max="64" step="1" placeholder="1"></div>
+  </div>
+  <div class="row" data-show-when="nav_kind=">
+    <label for="nav-also">Also lit on</label>
+    <div class="control"><input type="text" id="nav-also" data-setting="nav_also" placeholder="Pages, such as 5,6,7"></div>
+  </div>
+  <p class="hint" data-show-when="nav_kind=">The tab lights while its page is showing.</p>
+  <div class="row" data-show-when="nav_kind=">
+    <label for="nav-arrow">Arrow</label>
+    <div class="control"><span class="checkbox"><input type="checkbox" id="nav-arrow" data-setting="nav_arrow"><span>Show a right arrow</span></span></div>
+  </div>
+  <div class="row">
+    <label for="nav-label">Label</label>
+    <div class="control"><input type="text" id="nav-label" data-setting="nav_label" maxlength="10" placeholder="The page's name"></div>
+  </div>
+  <div class="row">
+    <label for="nav-label-size">Label size</label>
+    <div class="control"><select id="nav-label-size" data-setting="label_size"><option value="">Auto</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Extra large</option></select></div>
+  </div>
+  <div class="row">
+    <label for="nav-icon">Icon</label>
+    <div class="control"><select id="nav-icon" data-setting="nav_icon"><option value="">None</option><option value="flight">Pilot (PILOT)</option><option value="combat">Combat (COMBAT)</option><option value="missiles">Msl (MSL)</option><option value="weapons">Wpn (WPN)</option><option value="mining">Mine (MINE)</option><option value="salvage">Salvage (SALVAGE)</option><option value="scan">Scan (SCAN)</option><option value="quantum">Qt (QT)</option><option value="power">Power (POWER)</option><option value="shields">Shields (SHIELDS)</option><option value="lights">Lights (LIGHTS)</option><option value="doors">Doors (DOORS)</option><option value="landing">Land (LAND)</option><option value="comms">Comms (COMMS)</option><option value="radar">Radar (RADAR)</option><option value="starmap">Nav (NAV)</option><option value="on_foot">On Foot (ON FOOT)</option><option value="systems">Systems (SYSTEMS)</option><option value="home">Home (HOME)</option><option value="turret">Turret (TURRET)</option></select></div>
+  </div>
+  <div class="row">
+    <label for="nav-image">Own icon</label>
+    <div class="control"><span class="pair"><input type="text" id="nav-image" data-setting="nav_image" placeholder="None (a .png file)"><input type="file" id="nav-image-file" accept=".png,image/png" data-file-for="nav_image" hidden><button type="button" data-pick="nav-image-file">…</button><button type="button" data-clear="nav_image">✕</button></span></div>
+  </div>
+  <div class="row">
+    <label>Lit colour</label>
+    <div class="control"><span data-colour data-setting="nav_color" data-default="role:accent"></span></div>
+  </div>
+  <p class="hint">Works only in SC OpenDeck's own profiles.</p>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="nav-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="nav-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="nav-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="nav-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="nav-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="nav-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="nav-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="nav-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="nav-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Master Mode — a dial that sets the ship's master mode ------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.encoder-master-mode" hidden>
+  <p class="hint">Turn right for NAV, left for SCM. Push or tap to cycle.</p>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="mmdial-style">Style</label>
+      <div class="control"><select id="mmdial-style" data-setting="instr_style"><option value="">Glass (tinted boxes)</option><option value="minimal">Minimal (marks and numbers)</option><option value="hud">HUD (glowing)</option></select></div>
+    </div>
+    <div class="row">
+      <label for="mmdial-edges">Edges</label>
+      <div class="control"><select id="mmdial-edges" data-setting="instr_edges"><option value="">Dividers between dials</option><option value="frame">Rounded frame</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row">
+      <label for="mmdial-font">Font</label>
+      <div class="control"><select id="mmdial-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="instr_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="mmdial-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Navigation — a dial that shows location and quantum travel ------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.encoder-navigation" hidden>
+  <p class="hint">Push: switch between LOC and QT. QT opens by itself while the drive spools or travels. Turn: zoom through the places on LOC, or step through countdown, distance and speed on QT. Tap a tab or place to jump to it. Hold the dial down to reset.</p>
+  <details class="group" open>
+    <summary>Pages</summary>
+    <div class="row">
+      <label for="navd-start">Start on</label>
+      <div class="control"><select id="navd-start" data-setting="navd_start"><option value="">Location</option><option value="quantum">Quantum</option></select></div>
+    </div>
+    <div class="row">
+      <label>Travel</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="navd-auto" data-setting="navd_auto" data-default="true"><span>Show quantum while the drive spools or travels</span></span></div>
+    </div>
+    <div class="row">
+      <label for="navd-push">Push</label>
+      <div class="control"><select id="navd-push" data-setting="navd_push"><option value="">Swap location and quantum</option><option value="qt">Select quantum mode</option><option value="none">Nothing</option></select></div>
+    </div>
+  </details>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="navd-style">Style</label>
+      <div class="control"><select id="navd-style" data-setting="instr_style"><option value="">Phosphor (one colour)</option><option value="hud">HUD (glowing)</option><option value="glass">Glass (tinted boxes)</option><option value="minimal">Minimal (marks and numbers)</option></select></div>
+    </div>
+    <div class="row">
+      <label for="navd-edges">Edges</label>
+      <div class="control"><select id="navd-edges" data-setting="instr_edges"><option value="">Dividers between dials</option><option value="frame">Rounded frame</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row">
+      <label for="navd-font">Font</label>
+      <div class="control"><select id="navd-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="vt323">VT323</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="instr_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label>Ready to jump</label>
+      <div class="control"><span data-colour data-setting="qt_ready_color" data-default="role:ready"></span></div>
+    </div>
+    <div class="row">
+      <label>Spooling</label>
+      <div class="control"><span data-colour data-setting="navd_spool_color" data-default="role:caution"></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="navd-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+    <div class="row">
+      <label></label>
+      <div class="control"><button type="button" data-reset-colours>Reset colours</button></div>
+    </div>
+  </details>
+</section>
+
+<!-- Mission — a dial that shows the tracked contract and its objective ----------------------- -->
+<section data-action="org.sc-opendeck.plugin.encoder-mission" hidden>
+  <p class="hint">Push: switch between CONTRACT and OBJ. A new objective opens OBJ for 5 s. Turn: scroll a long objective. Tap a tab to jump to it. Hold the dial down to reset.</p>
+  <details class="group" open>
+    <summary>Tabs</summary>
+    <div class="row">
+      <label for="msd-start">Start on</label>
+      <div class="control"><select id="msd-start" data-setting="msd_start"><option value="">Mission (MSN)</option><option value="objective">Objective (OBJ)</option></select></div>
+    </div>
+    <div class="row">
+      <label>New objective</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="msd-auto" data-setting="msd_auto" data-default="true"><span>Type it out on OBJ, then go back</span></span></div>
+    </div>
+    <div class="row">
+      <label>Announce</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="msd-announce" data-setting="msd_announce" data-default="true"><span>A banner when a contract starts, ends or completes, and when an objective completes, changes or moves</span></span></div>
+    </div>
+    <div class="row">
+      <label for="msd-critical">Hurry under</label>
+      <div class="control"><input type="number" id="msd-critical" data-setting="ms_critical" min="0" max="86400" step="10" placeholder="120"> s</div>
+    </div>
+  </details>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="msd-style">Style</label>
+      <div class="control"><select id="msd-style" data-setting="instr_style"><option value="">Phosphor (one colour)</option><option value="hud">HUD (glowing)</option><option value="glass">Glass (tinted boxes)</option><option value="minimal">Minimal (marks and numbers)</option></select></div>
+    </div>
+    <div class="row">
+      <label for="msd-edges">Edges</label>
+      <div class="control"><select id="msd-edges" data-setting="instr_edges"><option value="">Dividers between dials</option><option value="frame">Rounded frame</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row">
+      <label for="msd-font">Font</label>
+      <div class="control"><select id="msd-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="vt323">VT323</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="instr_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label>Objectives</label>
+      <div class="control"><span data-colour data-setting="ms_obj_color" data-default="#eec65a"></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="msd-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+    <div class="row">
+      <label></label>
+      <div class="control"><button type="button" data-reset-colours>Reset colours</button></div>
+    </div>
+  </details>
+</section>
+
+<section data-action="org.sc-opendeck.plugin.encoder-game" hidden>
+  <p class="notice">The game session on one dial: STATE (game state, shard and frame rates), PERF (frame rate over time), LOAD (frame time and video memory) and NET (ping, loss and data rates).</p>
+  <p class="hint">The numbers need <code>server.game.telemetry.debug.displayinfo=1</code> in <code>user.cfg</code>.</p>
+  <details class="group" open>
+    <summary>Tabs</summary>
+    <div class="row">
+      <label for="gmd-start">Starts on</label>
+      <div class="control"><select id="gmd-start" data-setting="gmd_start"><option value="">STATE</option><option value="perf">PERF</option><option value="load">LOAD</option><option value="net">NET</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gmd-low-fps">Low under</label>
+      <div class="control"><input type="number" id="gmd-low-fps" data-setting="gm_low_fps" min="0" max="1000" step="1" placeholder="30"> FPS</div>
+    </div>
+    <div class="row">
+      <label for="gmd-low-secs">For</label>
+      <div class="control"><input type="number" id="gmd-low-secs" data-setting="gm_low_secs" min="0" max="600" step="1" placeholder="3"> s</div>
+    </div>
+    <p class="hint">Push: next tab. Tap a tab to open it. On PERF and NET, turn to pick a 10 s, 60 s or 5 min window, and tap to reset the trace. On PERF, a long push puts the frame time first.</p>
+  </details>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="gmd-style">Style</label>
+      <div class="control"><select id="gmd-style" data-setting="instr_style"><option value="">Phosphor (one colour)</option><option value="hud">HUD (glowing)</option><option value="glass">Glass (tinted boxes)</option><option value="minimal">Minimal (marks and numbers)</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gmd-edges">Edges</label>
+      <div class="control"><select id="gmd-edges" data-setting="instr_edges"><option value="">Dividers between dials</option><option value="frame">Rounded frame</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row">
+      <label for="gmd-font">Font</label>
+      <div class="control"><select id="gmd-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="vt323">VT323</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="instr_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="gmd-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+<!-- Pilot — a dial display segment ---------------------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.encoder-pilot" hidden>
+  <p class="hint">Push: next of PILOT, LAW and SEAT. Turn on PILOT: switch between your name and the CrimeStat ladder. Tap a tab to jump to it. Hold the dial down to reset.</p>
+  <details class="group" open>
+    <summary>Tabs</summary>
+    <div class="row">
+      <label for="pld-start">Start on</label>
+      <div class="control"><select id="pld-start" data-setting="pld_start"><option value="">Pilot</option><option value="law">Law</option><option value="seat">Seat</option></select></div>
+    </div>
+    <div class="row">
+      <label>Seat</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="pld-seat" data-setting="pld_seat" data-default="true"><span>SEAT tab</span></span></div>
+    </div>
+    <div class="row">
+      <label for="pld-style">Pilot shows</label>
+      <div class="control"><select id="pld-style" data-setting="pld_style"><option value="">Name and emblem</option><option value="ladder">CrimeStat ladder</option></select></div>
+    </div>
+    <div class="row">
+      <label>CrimeStat change</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="pld-auto" data-setting="pld_auto" data-default="true"><span>Show PILOT for five seconds</span></span></div>
+    </div>
+  </details>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="pld-style">Style</label>
+      <div class="control"><select id="pld-style" data-setting="instr_style"><option value="">Phosphor (one colour)</option><option value="hud">HUD (glowing)</option><option value="glass">Glass (tinted boxes)</option><option value="minimal">Minimal (marks and numbers)</option></select></div>
+    </div>
+    <div class="row">
+      <label for="pld-edges">Edges</label>
+      <div class="control"><select id="pld-edges" data-setting="instr_edges"><option value="">Dividers between dials</option><option value="frame">Rounded frame</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row">
+      <label for="pld-font">Font</label>
+      <div class="control"><select id="pld-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="vt323">VT323</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="instr_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="pld-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
+
+<!-- Flight Instruments — a dial display segment ----------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.encoder-instruments" hidden>
+  <p class="notice">Flight instruments on one dial: ALL, then a tab each for heading, speed, altitude, vertical speed, atmosphere and G-force.</p>
+  <details class="group" open>
+    <summary>Tabs</summary>
+    <div class="row">
+      <label for="fd-start">Starts on</label>
+      <div class="control"><select id="fd-start" data-setting="fd_start"><option value="">ALL (six readings)</option><option value="hdg">HDG</option><option value="spd">SPD</option><option value="alt">ALT</option><option value="atm">ATM</option><option value="g">G</option></select></div>
+    </div>
+    <div class="row">
+      <label for="fd-hdg">Heading</label>
+      <div class="control"><select id="fd-hdg" data-setting="fd_hdg"><option value="">Tape</option><option value="b">Panorama</option><option value="c">Compass arc</option><option value="d">Compass rose</option></select></div>
+    </div>
+    <div class="row">
+      <label for="fd-spd">Speed</label>
+      <div class="control"><select id="fd-spd" data-setting="fd_spd"><option value="">History</option><option value="b">Log bar</option><option value="c">Tape</option></select></div>
+    </div>
+    <div class="row">
+      <label for="fd-alt">Altitude</label>
+      <div class="control"><select id="fd-alt" data-setting="fd_alt"><option value="">Dual: sea level and radar</option><option value="b">Clearance: 30 s of radar height</option><option value="c">Tape</option><option value="d">Stack: radar over V/S</option><option value="e">Altitude and V/S tapes</option></select></div>
+    </div>
+    <div class="row">
+      <label for="fd-atm">Atmosphere</label>
+      <div class="control"><select id="fd-atm" data-setting="fd_atm"><option value="">Density</option><option value="b">Stack: speed over density</option></select></div>
+    </div>
+    <div class="row">
+      <label for="fd-g">G-force</label>
+      <div class="control"><select id="fd-g" data-setting="fd_g"><option value="">Number and bar</option><option value="b">Segment arc</option></select></div>
+    </div>
+    <div class="row">
+      <label>Landing</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="fd-auto" data-setting="fd_auto" data-default="true"><span>Lowering the gear brings up ALT, radar altitude first</span></span></div>
+    </div>
+    <p class="hint">Turn: next tab. Push: next style. Long push: back to ALL. Tap a tab to jump to it. The G tab shows only on ships with a G-meter.</p>
+  </details>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="instr-style">Style</label>
+      <div class="control"><select id="instr-style" data-setting="instr_style"><option value="">Glass (tinted boxes)</option><option value="minimal">Minimal (marks and numbers)</option><option value="hud">HUD (glowing)</option></select></div>
+    </div>
+    <div class="row">
+      <label for="instr-edges">Edges</label>
+      <div class="control"><select id="instr-edges" data-setting="instr_edges"><option value="">Dividers between dials</option><option value="frame">Rounded frame</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row">
+      <label for="instr-font">Font</label>
+      <div class="control"><select id="instr-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="instr_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="instr-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Follow the flight</summary>
+    <div class="row">
+      <label for="fd-view-low">Low altitude</label>
+      <div class="control"><select id="fd-view-low" data-setting="fd_view_low"><option value="">Don't follow</option><option value="all">ALL: six readings</option><option value="hdg:a">HDG: Tape</option><option value="hdg:b">HDG: Panorama</option><option value="hdg:c">HDG: Compass arc</option><option value="hdg:d">HDG: Compass rose</option><option value="spd:a">SPD: History</option><option value="spd:b">SPD: Log bar</option><option value="spd:c">SPD: Tape</option><option value="alt:a">ALT: Dual: sea level and radar</option><option value="alt:b">ALT: Clearance: 30 s of radar height</option><option value="alt:c">ALT: Tape</option><option value="alt:d">ALT: Stack: radar over V/S</option><option value="alt:e">ALT: Altitude and V/S tapes</option><option value="atm:a">ATM: Density</option><option value="atm:b">ATM: Stack: speed over density</option><option value="g:a">G: Number and bar</option><option value="g:b">G: Segment arc</option></select></div>
+    </div>
+    <div class="row">
+      <label for="fd-view-atmo">Atmosphere</label>
+      <div class="control"><select id="fd-view-atmo" data-setting="fd_view_atmo"><option value="">Don't follow</option><option value="all">ALL: six readings</option><option value="hdg:a">HDG: Tape</option><option value="hdg:b">HDG: Panorama</option><option value="hdg:c">HDG: Compass arc</option><option value="hdg:d">HDG: Compass rose</option><option value="spd:a">SPD: History</option><option value="spd:b">SPD: Log bar</option><option value="spd:c">SPD: Tape</option><option value="alt:a">ALT: Dual: sea level and radar</option><option value="alt:b">ALT: Clearance: 30 s of radar height</option><option value="alt:c">ALT: Tape</option><option value="alt:d">ALT: Stack: radar over V/S</option><option value="alt:e">ALT: Altitude and V/S tapes</option><option value="atm:a">ATM: Density</option><option value="atm:b">ATM: Stack: speed over density</option><option value="g:a">G: Number and bar</option><option value="g:b">G: Segment arc</option></select></div>
+    </div>
+    <div class="row">
+      <label for="fd-view-space">Space</label>
+      <div class="control"><select id="fd-view-space" data-setting="fd_view_space"><option value="">Don't follow</option><option value="all">ALL: six readings</option><option value="hdg:a">HDG: Tape</option><option value="hdg:b">HDG: Panorama</option><option value="hdg:c">HDG: Compass arc</option><option value="hdg:d">HDG: Compass rose</option><option value="spd:a">SPD: History</option><option value="spd:b">SPD: Log bar</option><option value="spd:c">SPD: Tape</option><option value="alt:a">ALT: Dual: sea level and radar</option><option value="alt:b">ALT: Clearance: 30 s of radar height</option><option value="alt:c">ALT: Tape</option><option value="alt:d">ALT: Stack: radar over V/S</option><option value="alt:e">ALT: Altitude and V/S tapes</option><option value="atm:a">ATM: Density</option><option value="atm:b">ATM: Stack: speed over density</option><option value="g:a">G: Number and bar</option><option value="g:b">G: Segment arc</option></select></div>
+    </div>
+    <p class="hint">Opens this view when the flight enters that phase. A turn or push keeps your choice until the next change.</p>
+  </details>
+  <details class="group">
+    <summary>Atmosphere and G</summary>
+    <div class="row">
+      <label for="fd-atmo-ref">Reference</label>
+      <div class="control"><input type="number" id="fd-atmo-ref" data-setting="fd_atmo_ref" min="0.01" max="100" step="0.005" placeholder="1.225"> kg/m³</div>
+    </div>
+    <div class="row">
+      <label for="fd-g-caution">G caution</label>
+      <div class="control"><input type="number" id="fd-g-caution" data-setting="fd_g_caution" min="0" max="12" step="0.5" placeholder="6"> G</div>
+    </div>
+    <div class="row">
+      <label for="fd-g-danger">G danger</label>
+      <div class="control"><input type="number" id="fd-g-danger" data-setting="fd_g_danger" min="0" max="12" step="0.5" placeholder="9"> G</div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>On turn</summary>
+    <div class="row">
+      <label for="instr-turn-kind">Turn does</label>
+      <div class="control"><select id="instr-turn-kind" data-setting="turn_kind"><option value="">Next tab</option><option value="game">Fire game actions</option><option value="keys">Send keyboard shortcuts</option></select></div>
+    </div>
+    <div class="row" data-show-when="turn_kind=game">
+      <label for="instr-turn-right-action">Right</label>
+      <div class="control"><select id="instr-turn-right-action" data-setting="turn_right_action" data-actions="optional"></select></div>
+    </div>
+    <div class="row" data-show-when="turn_kind=game">
+      <label for="instr-turn-left-action">Left</label>
+      <div class="control"><select id="instr-turn-left-action" data-setting="turn_left_action" data-actions="optional"></select></div>
+    </div>
+    <div class="row" data-show-when="turn_kind=keys">
+      <label for="instr-turn-right-keys">Right</label>
+      <div class="control"><input type="text" id="instr-turn-right-keys" data-setting="turn_right_keys" placeholder="Ctrl+Up"></div>
+    </div>
+    <div class="row" data-show-when="turn_kind=keys">
+      <label for="instr-turn-left-keys">Left</label>
+      <div class="control"><input type="text" id="instr-turn-left-keys" data-setting="turn_left_keys" placeholder="Ctrl+Down"></div>
+    </div>
+    <p class="hint" data-show-when="turn_kind=keys">Each click sends the shortcut once. Bind it to the speed limiter in the game for a throttle dial.</p>
+    <p class="hint" data-show-when="turn_kind=game">A quick spin fires the action once. The game limits how often an action fires.</p>
+  </details>
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="instr-press-kind">Push does</label>
+      <div class="control"><select id="instr-press-kind" data-setting="press_kind"><option value="">Next style of the tab</option><option value="game">Fire a game action</option><option value="keys">Send a keyboard shortcut</option></select></div>
+    </div>
+    <div class="row" data-show-when="press_kind=game">
+      <label for="instr-press-action">Action</label>
+      <div class="control"><select id="instr-press-action" data-setting="press_action" data-actions="optional"></select></div>
+    </div>
+    <p class="hint" id="instr-press-action-hint" data-show-when="press_kind=game"></p>
+    <div class="row" data-show-when="press_kind=keys">
+      <label for="instr-press-keys">Shortcut</label>
+      <div class="control"><input type="text" id="instr-press-keys" data-setting="press_keys" placeholder="Ctrl+Shift+F5"></div>
+    </div>
+    <p class="hint" data-show-when="press_kind=keys">Windows only. Goes to the window in focus. Ctrl, Shift or Alt plus one key, such as a letter, F1 to F24, Num0 to Num9, an arrow or PgUp.</p>
+    <div class="row" data-holdable-only hidden>
+      <label for="instr-hold">Hold for</label>
+      <div class="control"><select id="instr-hold" data-setting="press_hold"><option value="">Tap</option><option value="500">0.5 s</option><option value="1000">1 s</option><option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option><option value="held">As long as the dial is held down</option></select></div>
+    </div>
+    <div class="row">
+      <label for="instr-feedback">Feedback</label>
+      <div class="control"><select id="instr-feedback" data-setting="press_effect"><option value="">Check mark (Stream Deck)</option><option value="none">None</option></select></div>
+    </div>
+    <p class="hint">Only a push fires the action. Turning and tapping still change the instrument.</p>
+  </details>
+</section>
+
+<!-- Ship dial — shields, hull, fuel and arms on tabs ------------------------------------------- -->
+<section data-action="org.sc-opendeck.plugin.encoder-ship" hidden>
+  <p class="notice">The ship you are seated in on one dial: ALL, then tabs for defence, fuel and arms.</p>
+  <details class="group" open>
+    <summary>Tabs</summary>
+    <div class="row">
+      <label for="ssd-start">Starts on</label>
+      <div class="control"><select id="ssd-start" data-setting="ssd_start"><option value="">ALL (every vital)</option><option value="def">DEF (shields and hull)</option><option value="fuel">FUEL</option><option value="arms">ARMS (preset and countermeasures)</option></select></div>
+    </div>
+    <div class="row">
+      <label for="ssd-all">All</label>
+      <div class="control"><select id="ssd-all" data-setting="ssd_all"><option value="">Plate</option><option value="a">Rows</option><option value="b">Logo in ring</option><option value="c">Name and gauges</option><option value="d">Name header</option><option value="e">Rings</option></select></div>
+    </div>
+    <div class="row">
+      <label for="ssd-def">Defence</label>
+      <div class="control"><select id="ssd-def" data-setting="ssd_def"><option value="">Rings</option><option value="b">Cross</option><option value="c">Trend (last 60 s)</option><option value="d">Ship in the face ring</option></select></div>
+    </div>
+    <div class="row">
+      <label for="ssd-fuel">Fuel</label>
+      <div class="control"><select id="ssd-fuel" data-setting="ssd_fuel"><option value="">E–F gauges</option><option value="b">Bars</option><option value="c">Numbers</option><option value="d">Dots</option></select></div>
+    </div>
+    <div class="row">
+      <label for="ssd-arms">Arms</label>
+      <div class="control"><select id="ssd-arms" data-setting="ssd_arms"><option value="">Preset</option><option value="b">Counts</option></select></div>
+    </div>
+    <div class="row">
+      <label for="ssd-logo">Maker logo</label>
+      <div class="control"><select id="ssd-logo" data-setting="ssd_logo"><option value="">Accent tint</option><option value="brand">Brand colours</option></select></div>
+    </div>
+    <div class="row">
+      <label>Alerts</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="ssd-auto" data-setting="ssd_auto" data-default="true"><span>Shields down, hull or fuel critical bring up their tab for 5 s</span></span></div>
+    </div>
+    <p class="hint">Turn: next tab. Push: next style. Long push: back to ALL. Tap a tab to jump to it.</p>
+  </details>
+  <details class="group" open>
+    <summary>Look</summary>
+    <div class="row">
+      <label for="ssd-style">Style</label>
+      <div class="control"><select id="ssd-style" data-setting="instr_style"><option value="">Glass (tinted boxes)</option><option value="minimal">Minimal (marks and numbers)</option><option value="hud">HUD (glowing)</option></select></div>
+    </div>
+    <div class="row">
+      <label for="ssd-edges">Edges</label>
+      <div class="control"><select id="ssd-edges" data-setting="instr_edges"><option value="">Dividers between dials</option><option value="frame">Rounded frame</option><option value="none">None</option></select></div>
+    </div>
+    <div class="row">
+      <label for="ssd-font">Font</label>
+      <div class="control"><select id="ssd-font" data-setting="value_font"><option value="">Saira Condensed</option><option value="orbitron">Orbitron</option><option value="electrolize">Electrolize</option><option value="aldrich">Aldrich</option></select></div>
+    </div>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="instr_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="ssd-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>On turn</summary>
+    <div class="row">
+      <label for="ssd-turn-kind">Turn does</label>
+      <div class="control"><select id="ssd-turn-kind" data-setting="turn_kind"><option value="">Next tab</option><option value="game">Fire game actions</option><option value="keys">Send keyboard shortcuts</option></select></div>
+    </div>
+    <div class="row" data-show-when="turn_kind=game">
+      <label for="ssd-turn-right-action">Right</label>
+      <div class="control"><select id="ssd-turn-right-action" data-setting="turn_right_action" data-actions="optional"></select></div>
+    </div>
+    <div class="row" data-show-when="turn_kind=game">
+      <label for="ssd-turn-left-action">Left</label>
+      <div class="control"><select id="ssd-turn-left-action" data-setting="turn_left_action" data-actions="optional"></select></div>
+    </div>
+    <div class="row" data-show-when="turn_kind=keys">
+      <label for="ssd-turn-right-keys">Right</label>
+      <div class="control"><input type="text" id="ssd-turn-right-keys" data-setting="turn_right_keys" placeholder="Ctrl+Up"></div>
+    </div>
+    <div class="row" data-show-when="turn_kind=keys">
+      <label for="ssd-turn-left-keys">Left</label>
+      <div class="control"><input type="text" id="ssd-turn-left-keys" data-setting="turn_left_keys" placeholder="Ctrl+Down"></div>
+    </div>
+    <p class="hint" data-show-when="turn_kind=keys">Each click sends the shortcut once. Bind it to the speed limiter in the game for a throttle dial.</p>
+    <p class="hint" data-show-when="turn_kind=game">A quick spin fires the action once. The game limits how often an action fires.</p>
+  </details>
+  <details class="group">
+    <summary>On press</summary>
+    <div class="row">
+      <label for="ssd-press-kind">Push does</label>
+      <div class="control"><select id="ssd-press-kind" data-setting="press_kind"><option value="">Next style of the tab</option><option value="game">Fire a game action</option><option value="keys">Send a keyboard shortcut</option></select></div>
+    </div>
+    <div class="row" data-show-when="press_kind=game">
+      <label for="ssd-press-action">Action</label>
+      <div class="control"><select id="ssd-press-action" data-setting="press_action" data-actions="optional"></select></div>
+    </div>
+    <p class="hint" id="ssd-press-action-hint" data-show-when="press_kind=game"></p>
+    <div class="row" data-show-when="press_kind=keys">
+      <label for="ssd-press-keys">Shortcut</label>
+      <div class="control"><input type="text" id="ssd-press-keys" data-setting="press_keys" placeholder="Ctrl+Shift+F5"></div>
+    </div>
+    <p class="hint" data-show-when="press_kind=keys">Windows only. Goes to the window in focus. Ctrl, Shift or Alt plus one key, such as a letter, F1 to F24, Num0 to Num9, an arrow or PgUp.</p>
+    <div class="row" data-holdable-only hidden>
+      <label for="ssd-hold">Hold for</label>
+      <div class="control"><select id="ssd-hold" data-setting="press_hold"><option value="">Tap</option><option value="500">0.5 s</option><option value="1000">1 s</option><option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option><option value="held">As long as the dial is held down</option></select></div>
+    </div>
+    <div class="row">
+      <label for="ssd-feedback">Feedback</label>
+      <div class="control"><select id="ssd-feedback" data-setting="press_effect"><option value="">Check mark (Stream Deck)</option><option value="none">None</option></select></div>
+    </div>
+    <p class="hint">Only a push fires the action. Turning and tapping still change the tab.</p>
+  </details>
+</section>
+
+<!-- Plugin-wide (global settings) --------------------------------------------------------------
+     Not inside a section: these are stored once for the whole plugin, whichever key is open. -->
+<details class="group" id="plugin-wide">
+<summary>Global Plugin Settings</summary>
+<!-- Game connection (global) ------------------------------------------------------------------
+     On every inspector, keypad or dial: without the passphrase no key reaches the game. -->
+<div id="global-connection">
+  <p class="subhead">Game connection</p>
+  <div class="row">
+    <label></label>
+    <div class="control"><span class="checkbox"><input type="checkbox" id="global-passphrase-from-game" data-global="passphrase_from_game" data-type="bool" data-default="true" disabled><span>Read the passphrase from the game</span></span></div>
+  </div>
+  <p class="hint" id="global-passphrase-source" hidden></p>
+  <div class="row">
+    <label for="global-passphrase">Passphrase</label>
+    <div class="control">
+      <input type="password" id="global-passphrase" data-global="passphrase" data-type="passphrase" maxlength="200" autocomplete="off" spellcheck="false" placeholder="pilot-vanguard-missile" disabled>
+    </div>
+  </div>
+  <div class="row">
+    <label></label>
+    <div class="control"><span class="checkbox"><input type="checkbox" id="global-passphrase-show"><span>Show the passphrase</span></span></div>
+  </div>
+  <p class="hint danger" id="global-passphrase-error" hidden></p>
+  <p class="hint danger" id="global-passphrase-refused" hidden>Wrong or missing passphrase. Copy it from Options &gt; Comms in the game.</p>
+  <p class="hint">Find it in the game under Options &gt; Comms.</p>
+</div>
+
+<!-- Demo mode (global) -------------------------------------------------------------------------
+     On every inspector, keypad or dial: it is how a whole deck is tried out without the game. -->
+<div id="global-demo">
+  <p class="subhead">Demo</p>
+  <div class="row">
+    <label for="global-demo-mode">Demo mode</label>
+    <div class="control">
+      <select id="global-demo-mode" data-global="demo_mode" disabled>
+        <option value="off">Off</option>
+        <option value="data">Fake data</option>
+        <option value="deaths">Fake data and deaths</option>
+      </select>
+    </div>
+  </div>
+  <p class="hint">Keys show fake data so you can try styles without the game. Presses aren't sent.</p>
+</div>
+
+<!-- Profile auto-switching (global) --------------------------------------------------------------
+     On every inspector, keypad or dial: it moves every deck, whichever key is being configured. -->
+<div id="global-profiles">
+  <p class="subhead">Profiles</p>
+  <div class="row">
+    <label for="install-profiles">SC OpenDeck profiles</label>
+    <div class="control"><button type="button" id="install-profiles">Install</button></div>
+  </div>
+  <p class="hint">The Stream Deck app asks before it adds the profile for each connected deck.</p>
+  <div class="row">
+    <label for="global-auto-profile">Auto switch</label>
+    <div class="control">
+      <select id="global-auto-profile" data-global="auto_profile_switch" data-type="bool" disabled>
+        <option value="true">On (default)</option>
+        <option value="false">Off</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <label></label>
+    <div class="control"><span class="checkbox"><input type="checkbox" id="global-profile-on-launch" data-global="profile_on_launch" data-type="bool" data-default="true" disabled><span>Open SC OpenDeck when the game starts</span></span></div>
+  </div>
+  <div class="row">
+    <label>Decks</label>
+    <div class="control" id="global-decks" data-global="profile_decks_off" data-type="decks"></div>
+  </div>
+  <p class="hint">Auto switch moves each deck to the page for what you're doing. Untick a deck to leave it alone.</p>
+  <p class="subhead">Page for each seat</p>
+  <div class="row">
+    <label for="global-flight-page">Pilot seat</label>
+    <div class="control"><select id="global-flight-page" data-global="profile_flight_page" data-pages="" data-default="Flight" disabled></select></div>
+  </div>
+  <div class="row">
+    <label for="global-space-page">Pilot seat in space</label>
+    <div class="control"><select id="global-space-page" data-global="profile_space_page" data-pages="Same as pilot seat" data-default="same" disabled></select></div>
+  </div>
+  <div class="row">
+    <label for="global-crew-page">Crew seat</label>
+    <div class="control"><select id="global-crew-page" data-global="profile_crew_page" data-pages="Same as pilot seat" data-default="Ship" disabled></select></div>
+  </div>
+  <div class="row">
+    <label for="global-gunner-page">Gunner seat</label>
+    <div class="control"><select id="global-gunner-page" data-global="profile_gunner_page" data-pages="Same as crew seat" data-default="Ship Weapons" disabled></select></div>
+  </div>
+  <div class="row">
+    <label for="global-on-foot-page">On foot</label>
+    <div class="control"><select id="global-on-foot-page" data-global="profile_on_foot_page" data-pages="" data-default="On Foot" disabled></select></div>
+  </div>
+  <div class="row">
+    <label for="global-eva-page">EVA</label>
+    <div class="control"><select id="global-eva-page" data-global="profile_eva_page" data-pages="Same as on foot" data-default="same" disabled></select></div>
+  </div>
+  <p class="subhead">Mining, salvage and scanning</p>
+  <div class="row">
+    <label for="global-mining-page">Mining</label>
+    <div class="control"><select id="global-mining-page" data-global="profile_mining_page" data-pages="" data-default="Mining" disabled></select></div>
+  </div>
+  <div class="row">
+    <label for="global-salvage-page">Salvage</label>
+    <div class="control"><select id="global-salvage-page" data-global="profile_salvage_page" data-pages="" data-default="Salvage" disabled></select></div>
+  </div>
+  <div class="row">
+    <label for="global-scanning-page">Scanning</label>
+    <div class="control"><select id="global-scanning-page" data-global="profile_scanning_page" data-pages="" data-default="Scanning" disabled></select></div>
+  </div>
+  <div class="row">
+    <label for="global-submodes-crew">Also from a crew seat</label>
+    <div class="control">
+      <select id="global-submodes-crew" data-global="profile_submodes_from_crew" data-type="bool" disabled>
+        <option value="true">On (default)</option>
+        <option value="false">Off (pilot seat only)</option>
+      </select>
+    </div>
+  </div>
+  <p class="subhead">Pages you open yourself</p>
+  <div class="row">
+    <label for="global-manual">Keep the page</label>
+    <div class="control">
+      <select id="global-manual" data-global="profile_manual" disabled>
+        <option value="stay">Until the situation changes (default)</option>
+        <option value="return">For a set time</option>
+        <option value="hold">Until auto switch is turned back on</option>
+      </select>
+    </div>
+  </div>
+  <div class="row" id="global-manual-return-row" data-global-show-when="profile_manual=return">
+    <label for="global-manual-return">Return after (s)</label>
+    <div class="control"><input type="number" id="global-manual-return" data-global="profile_manual_return" data-type="number" min="5" max="600" step="1" placeholder="30" disabled></div>
+  </div>
+  <p class="subhead">Timing</p>
+  <div class="row">
+    <label for="global-switch-delay">Switch delay (s)</label>
+    <div class="control"><input type="number" id="global-switch-delay" data-global="profile_switch_delay" data-type="number" min="0" max="5" step="0.1" placeholder="1" disabled></div>
+  </div>
+  <div class="row">
+    <label for="global-altitude-delay">Atmosphere and space (s)</label>
+    <div class="control"><input type="number" id="global-altitude-delay" data-global="profile_altitude_delay" data-type="number" min="0" max="10" step="0.1" placeholder="3" disabled></div>
+  </div>
+  <p class="hint">How long a change must last before a deck switches.</p>
+  <div class="row">
+    <label for="global-profiles-reset">Defaults</label>
+    <div class="control"><button type="button" id="global-profiles-reset">Reset auto switch to defaults</button></div>
+  </div>
+</div>
+
+<!-- Theme (global): one colour per role; keys that follow a role recolour together. -->
+<div id="global-theme">
+  <p class="subhead">Theme</p>
+  <div class="row">
+    <label for="global-theme-accent">Accent</label>
+    <div class="control"><input type="color" id="global-theme-accent" data-global="theme_accent" value="#3d9df2" disabled></div>
+  </div>
+  <p class="hint">Icons, gauge fill, switches that are on, NAV mode.</p>
+  <div class="row">
+    <label for="global-theme-mode">Mode</label>
+    <div class="control"><input type="color" id="global-theme-mode" data-global="theme_mode" value="#9b7cf2" disabled></div>
+  </div>
+  <p class="hint">Mining, salvage and scanning keys, SMP mode, quantum travel.</p>
+  <div class="row">
+    <label for="global-theme-danger">Danger</label>
+    <div class="control"><input type="color" id="global-theme-danger" data-global="theme_danger" value="#ff4136" disabled></div>
+  </div>
+  <p class="hint">Eject, self destruct, critical readings.</p>
+  <div class="row">
+    <label for="global-theme-caution">Caution</label>
+    <div class="control"><input type="color" id="global-theme-caution" data-global="theme_caution" value="#d9a441" disabled></div>
+  </div>
+  <p class="hint">Switches in motion, boost spooling, SCM mode, quantum aligning.</p>
+  <div class="row">
+    <label for="global-theme-active">Active</label>
+    <div class="control"><input type="color" id="global-theme-active" data-global="theme_active" value="#ffd01c" disabled></div>
+  </div>
+  <p class="hint">The trace round a pressed key, quantum spooling.</p>
+  <div class="row">
+    <label for="global-theme-ready">Ready</label>
+    <div class="control"><input type="color" id="global-theme-ready" data-global="theme_ready" value="#4cd96a" disabled></div>
+  </div>
+  <p class="hint">Quantum ready, lit switch lamps.</p>
+  <div class="row">
+    <label for="global-theme-charge">Charge</label>
+    <div class="control"><input type="color" id="global-theme-charge" data-global="theme_charge" value="#2fc4a8" disabled></div>
+  </div>
+  <p class="hint">Shield regeneration, boost recharge.</p>
+  <div class="row">
+    <label for="global-theme-label">Label</label>
+    <div class="control"><input type="color" id="global-theme-label" data-global="theme_label" value="#8fb3d9" disabled></div>
+  </div>
+  <div class="row">
+    <label for="global-theme-value">Value</label>
+    <div class="control"><input type="color" id="global-theme-value" data-global="theme_value" value="#eaf4ff" disabled></div>
+  </div>
+  <div class="row">
+    <label for="global-theme-track">Track</label>
+    <div class="control"><input type="color" id="global-theme-track" data-global="theme_track" value="#16263a" disabled></div>
+  </div>
+  <p class="hint">The empty part of gauges and boost bars.</p>
+  <div class="row">
+    <label for="global-theme-face">Face</label>
+    <div class="control"><input type="color" id="global-theme-face" data-global="theme_face" value="#0a1220" disabled></div>
+  </div>
+  <p class="hint">Key background.</p>
+  <div class="row">
+    <label for="global-theme-absent">Absent</label>
+    <div class="control"><input type="color" id="global-theme-absent" data-global="theme_absent" value="#4f6378" disabled></div>
+  </div>
+  <p class="hint">Unknown states and messages such as NO SHIP.</p>
+  <div class="row">
+    <label for="global-theme-reset">Defaults</label>
+    <div class="control"><button type="button" id="global-theme-reset">Reset theme to defaults</button></div>
+  </div>
+</div>
+
+<div id="global-settings" data-keypad-only hidden>
+  <p class="subhead">Key animations</p>
+  <div class="row">
+    <label for="global-key-intro">Key intro</label>
+    <div class="control">
+      <select id="global-key-intro" data-global="key_intro" disabled>
+        <option value="power">Power on (default)</option>
+        <option value="scan">Scan</option>
+        <option value="wipe">Wipe</option>
+        <option value="squares">Squares</option>
+        <option value="dissolve">Dissolve</option>
+        <option value="digital">Digital</option>
+        <option value="glitch">Glitch</option>
+        <option value="iris">Iris</option>
+        <option value="fade">Fade</option>
+        <option value="random">Random for each key</option>
+        <option value="off">Off</option>
+      </select>
+    </div>
+  </div>
+  <p class="hint">Plays when a page of keys appears.</p>
+  <div class="row" data-global-show-when="key_intro=!off">
+    <label for="global-key-intro-speed">Speed</label>
+    <div class="control">
+      <select id="global-key-intro-speed" data-global="key_intro_speed" disabled>
+        <option value="fast">Fast, 0.45 s (default)</option>
+        <option value="normal">Normal, 0.7 s</option>
+        <option value="slow">Slow, 1.1 s</option>
+      </select>
+    </div>
+  </div>
+  <div class="row" data-global-show-when="key_intro=scan,wipe,random">
+    <label for="global-key-intro-direction">Direction</label>
+    <div class="control">
+      <select id="global-key-intro-direction" data-global="key_intro_direction" disabled>
+        <option value="down">Down</option>
+        <option value="up">Up</option>
+        <option value="right">Left to right</option>
+        <option value="left">Right to left</option>
+      </select>
+    </div>
+  </div>
+  <div class="row" data-global-show-when="key_intro=squares,dissolve,digital,random">
+    <label for="global-key-intro-size">Blocks</label>
+    <div class="control">
+      <select id="global-key-intro-size" data-global="key_intro_size" disabled>
+        <option value="large">Large (default)</option>
+        <option value="medium">Medium</option>
+        <option value="small">Small</option>
+      </select>
+    </div>
+  </div>
+  <div class="row" data-global-show-when="key_intro=!off,fade">
+    <label>Glow</label>
+    <div class="control"><span data-colour data-global="key_intro_color" data-default="role:accent"></span></div>
+  </div>
+  <div class="row" data-global-show-when="key_intro=!off">
+    <label for="global-key-intro-wave">Order</label>
+    <div class="control">
+      <select id="global-key-intro-wave" data-global="key_intro_wave" disabled>
+        <option value="together">All keys at once (default)</option>
+        <option value="diagonal">Diagonal from the top left</option>
+        <option value="rows">Row by row</option>
+        <option value="columns">Column by column</option>
+        <option value="scattered">Random order</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <label for="global-dead-timeout">Death tint</label>
+    <div class="control">
+      <select id="global-dead-timeout" data-global="dead_timeout" data-type="number" disabled>
+        <option value="30">Until respawn, 30 s at most (default)</option>
+        <option value="10">Until respawn, 10 s at most</option>
+        <option value="20">Until respawn, 20 s at most</option>
+        <option value="60">Until respawn, 1 min at most</option>
+        <option value="120">Until respawn, 2 min at most</option>
+        <option value="0">Until respawn</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Terrain warning (global): the flight dial's TERRAIN chip and its height bands. -->
+<div id="global-terrain">
+  <p class="subhead">Terrain warning (Flight dial)</p>
+  <div class="row">
+    <label for="global-terrain-when">Show TERRAIN</label>
+    <div class="control">
+      <select id="global-terrain-when" data-global="terrain_when" disabled>
+        <option value="descending">Only while descending (default)</option>
+        <option value="not_landed">Unless landed</option>
+        <option value="always">Always</option>
+        <option value="off">Never</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <label for="global-terrain-caution">Caution below (m)</label>
+    <div class="control"><input type="number" id="global-terrain-caution" data-global="terrain_caution" data-type="number" min="0" max="1000" step="10" placeholder="800" disabled></div>
+  </div>
+  <div class="row">
+    <label for="global-terrain-warning">Warning below (m)</label>
+    <div class="control"><input type="number" id="global-terrain-warning" data-global="terrain_warning" data-type="number" min="0" max="1000" step="10" placeholder="500" disabled></div>
+  </div>
+  <div class="row">
+    <label for="global-terrain-critical">Critical below (m)</label>
+    <div class="control"><input type="number" id="global-terrain-critical" data-global="terrain_critical" data-type="number" min="0" max="1000" step="10" placeholder="100" disabled></div>
+  </div>
+  <p class="hint">Heights above the ground.</p>
+  <div class="row">
+    <label for="global-terrain-reset">Defaults</label>
+    <div class="control"><button type="button" id="global-terrain-reset">Reset terrain warning to defaults</button></div>
+  </div>
+</div>
+</details>
+
+<!-- Allowlist drift --------------------------------------------------------------------------
+     Not inside a section: the plugin and the game disagreeing about the allowlist is a
+     plugin-wide condition, and the direction that matters — an action we offer that the game
+     does not have — is worth seeing whichever key is being configured. Hidden until the plugin
+     reports drift, which with a matching game is always. -->
+<div id="drift" hidden>
+  <div class="divider"></div>
+  <p class="hint danger" id="drift-missing" hidden></p>
+  <p class="hint" id="drift-unknown" hidden></p>
+</div>
+
+<div id="status-bar">Connecting…</div>
+
+<script src="fields.js"></script>
+<script src="actions.js"></script>
+<script src="icons.js"></script>
+<script src="pi.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[package]
+name = "sd-protocol"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# No dependency on sc-telemetry-proto: this crate speaks only to the Stream Deck
+# app, and nothing about the game's gRPC surface belongs in it.
+[dependencies]
+futures-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true

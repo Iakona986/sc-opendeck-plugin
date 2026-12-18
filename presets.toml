@@ -1,0 +1,22 @@
+# presets.toml — the shipped encoder presets.
+#
+# A preset is a named, ORDERED list of what one Stream Deck + dial offers. One kind:
+#
+#   * `Instruments` — the Flight Instruments dial. Its tabs are fixed by the plugin; the first
+#     item is the tab it starts on: all, hdg, spd, alt, atm or g.
+#
+# A profile's `[[encoder]]` cites a preset with `preset`, or places any other dial with `dial`.
+#
+# Schema:
+#   * `id`         stable key; what a profile's `[[encoder]]` cites.
+#   * `label`      the strip title, 8 characters maximum.
+#   * `long_label` the full name.
+#   * `kind`       `Instruments`. Closed set; anything else fails to parse.
+#   * `items`      ordered tab ids. Never empty, never repeating.
+
+[[preset]]
+id         = "instruments"
+label      = "INSTR"
+long_label = "Flight Instruments"
+kind       = "Instruments"
+items      = ["all"]

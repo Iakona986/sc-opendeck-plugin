@@ -1,0 +1,59 @@
+version = 1
+
+# Upstream code, configuration and documentation (adapted under the Star Citizen Developer Terms).
+[[annotations]]
+path = ["crates/**", "xtask/**", "deckview/**", "tools/**", "profiles/**", "org.sc-opendeck.plugin.sdPlugin/**", ".cargo/**", "*.toml", "*.md", "*.sh", "Cargo.lock", "NOTICE", ".gitignore", "scripts/**", "THIRD_PARTY_LICENSES.md"]
+SPDX-FileCopyrightText = "Cloud Imperium Games"
+SPDX-License-Identifier = "LicenseRef-StarCitizen-Developer-Terms"
+
+# Original fork documentation and geometric placeholder emblem (no CIG artwork or trademarks).
+[[annotations]]
+path = ["tools/brand/emblem.svg", "CHANGES.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "SC OpenDeck Contributors"
+SPDX-License-Identifier = "LicenseRef-StarCitizen-Developer-Terms"
+
+# Third-party fonts under the SIL Open Font License 1.1. Their copyright lines are in OFL.txt.
+[[annotations]]
+path = ["crates/sc-streamdeck/assets/fonts/Aldrich-Regular.ttf"]
+precedence = "override"
+SPDX-FileCopyrightText = "2011 Matthew Desmond"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["crates/sc-streamdeck/assets/fonts/Electrolize-Regular.ttf"]
+precedence = "override"
+SPDX-FileCopyrightText = "2011 Cyreal (www.cyreal.org), with Reserved Font Name \"Electrolize\""
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["crates/sc-streamdeck/assets/fonts/Orbitron-Medium.ttf"]
+precedence = "override"
+SPDX-FileCopyrightText = "2018 The Orbitron Project Authors, with Reserved Font Name \"Orbitron\""
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["crates/sc-streamdeck/assets/fonts/SairaCondensed-SemiBold.ttf"]
+precedence = "override"
+SPDX-FileCopyrightText = "2016 The Saira Project Authors, with Reserved Font Name \"Saira\""
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["crates/sc-streamdeck/assets/fonts/VT323-Regular.ttf"]
+precedence = "override"
+SPDX-FileCopyrightText = "2011 The VT323 Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["crates/sc-streamdeck/assets/fonts/OFL.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "The font authors listed in this file"
+SPDX-License-Identifier = "OFL-1.1"
+
+# A compilation of third-party licence texts. Some texts carry SPDX tags of their own components,
+# which don't apply to this file.
+[[annotations]]
+path = "THIRD_PARTY_NOTICES.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "Cloud Imperium Games"
+SPDX-License-Identifier = "LicenseRef-StarCitizen-Developer-Terms"

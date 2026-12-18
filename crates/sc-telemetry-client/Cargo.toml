@@ -1,0 +1,21 @@
+[package]
+name = "sc-telemetry-client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license-file.workspace = true
+repository.workspace = true
+description = "Client for the Star Citizen game telemetry service: connect with the telemetry passphrase, stream frames, reconnect, and trigger game actions."
+
+[dependencies]
+sc-telemetry-proto.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
+tonic = { workspace = true, features = ["codegen", "channel"] }
+tracing.workspace = true
+
+[dev-dependencies]
+sc-telemetry-mock.workspace = true
+sc-field-catalog.workspace = true
+tokio = { workspace = true, features = ["full", "test-util"] }

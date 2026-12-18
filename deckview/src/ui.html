@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deckview</title>
+<style>
+  :root {
+    --bg: #0d1116; --panel: #151b22; --edge: #263240; --text: #d6e2ea; --muted: #7f97a5;
+    --accent: #1c9ad6; --ok: #3fbf6f; --alert: #e0a526; --deck: #05070a; --key: #000;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px;
+    border-bottom: 1px solid var(--edge); background: var(--panel); }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; letter-spacing: .04em; }
+  select, button, textarea, input { font: inherit; color: var(--text); background: #0b1015;
+    border: 1px solid var(--edge); border-radius: 6px; padding: 5px 8px; }
+  button { cursor: pointer; } button:hover { border-color: var(--accent); }
+  .pages { display: flex; gap: 4px; }
+  .pages button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .status { margin-left: auto; color: var(--muted); max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .status.running { color: var(--ok); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; padding: 16px; }
+  .stage { display: flex; flex-direction: column; align-items: safe center; gap: 12px; overflow-x: auto; min-width: 0; }
+  .deck { background: var(--deck); border: 1px solid #1d252e; border-radius: 22px; padding: 22px;
+    display: flex; flex-direction: column; align-items: center; gap: 18px; box-shadow: 0 10px 40px #0008; }
+  .keys { display: grid; gap: 14px; }
+  .key { position: relative; width: 112px; height: 112px; border-radius: 14px; background: var(--key);
+    overflow: hidden; cursor: pointer; outline: 1px solid #1a222b; user-select: none; touch-action: none; }
+  .key img { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .key.empty { background: #0a0d11; outline-style: dashed; }
+  .key.pressed { transform: scale(.95); }
+  .key.selected { outline: 2px solid var(--accent); }
+  .panel.selected::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--accent);
+    pointer-events: none; z-index: 2; }
+  .key .title { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center;
+    padding: 6px; font-weight: 600; font-size: 12px; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none;
+    white-space: pre-line; text-align: center; }
+  .key .native { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 12px; text-align: center; padding: 8px; pointer-events: none; }
+  .flash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 46px; pointer-events: none; animation: fade 1.1s forwards; }
+  .flash.ok { color: var(--ok); background: #0006; } .flash.alert { color: var(--alert); background: #0006; }
+  @keyframes fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+  .strip { display: flex; background: #000; border-radius: 10px; overflow: hidden; outline: 1px solid #1a222b; }
+  .panel { position: relative; width: 200px; height: 100px; overflow: hidden; cursor: pointer; user-select: none;
+    touch-action: none; }
+  .panel + .panel { border-left: 1px solid #10161c; }
+  .strip.grid { display: grid; gap: 1px; background: #10161c; }
+  .strip.grid .panel { border-left: none; background: #000; }
+  .panel .item { position: absolute; overflow: hidden; pointer-events: none; }
+  .panel .item img { width: 100%; height: 100%; display: block; }
+  .scale { flex: none; }
+  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 100%; }
+  .controls:empty { display: none; }
+  .control-group { display: flex; align-items: center; gap: 4px; background: var(--panel); border: 1px solid var(--edge);
+    border-radius: 8px; padding: 4px 6px; }
+  .control-group span { color: var(--muted); margin-right: 4px; font-size: 12px; }
+  .control-group button { padding: 2px 8px; font-size: 12px; }
+  .control-group.selected { border-color: var(--accent); }
+  aside { display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; padding: 12px; }
+  .card h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .card label { display: block; color: var(--muted); margin: 8px 0 4px; }
+  .card select, .card textarea { width: 100%; }
+  .tabs { display: flex; gap: 4px; margin: 12px 0 8px; }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #pi { width: 100%; height: 620px; border: 1px solid var(--edge); border-radius: 6px; background: #2d2d2d; }
+  aside { min-width: 0; }
+  main { grid-template-columns: minmax(0, 1fr) 380px; }
+  @media (max-width: 1320px) { main { grid-template-columns: minmax(0, 1fr); } }
+  textarea { min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; resize: vertical; }
+  .row { display: flex; gap: 6px; margin-top: 8px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+  .error { color: var(--alert); }
+  #log { height: 220px; overflow: auto; font: 11px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap;
+    color: #a9bac6; background: #0b1015; border-radius: 6px; padding: 6px; }
+  .zoom { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>deckview</h1>
+  <select id="profile" title="Profile"></select>
+  <div class="pages" id="pages"></div>
+  <label>Telemetry
+    <select id="demo">
+      <option value="data">Demo data</option>
+      <option value="deaths">Demo data + deaths</option>
+      <option value="off">Game (demo off)</option>
+    </select>
+  </label>
+  <label class="zoom">Zoom <input id="zoom" type="range" min="0.6" max="2" step="0.1" value="1"></label>
+  <button id="restart" title="Restart the plugin process">Restart plugin</button>
+  <button id="reset" title="Forget every action and setting changed here, back to the profiles as the bundle ships them">Reset edits</button>
+  <span class="status" id="status">connecting…</span>
+</header>
+<main>
+  <div class="stage">
+    <div class="scale" id="scale"><div class="deck" id="deck"></div></div>
+    <div class="controls" id="controls"></div>
+    <p class="hint">Click a key to press it. On the strip: scroll to turn that dial, click to tap, hold for a long touch.
+      Push a dial with the controls above. <b>Right-click</b> any key or strip panel to edit it.</p>
+  </div>
+  <aside>
+    <div class="card" id="inspector">
+      <h2>Inspector</h2>
+      <p class="hint" id="none">Right-click a key or strip panel to change its action or settings.</p>
+      <div id="editor" hidden>
+        <div id="where"></div>
+        <label for="action">Action</label>
+        <select id="action"></select>
+        <div class="tabs"><button id="tab-pi" class="on">Property Inspector</button><button id="tab-json">JSON</button></div>
+        <div id="pane-pi">
+          <iframe id="pi" title="Property Inspector"></iframe>
+          <p class="hint" id="pi-none" hidden>Not one of the plugin's actions — nothing to set.</p>
+        </div>
+        <div id="pane-json" hidden>
+          <label for="settings">Settings, as the Property Inspector stores them</label>
+          <textarea id="settings" spellcheck="false"></textarea>
+          <div class="row"><button id="apply">Apply settings</button><span class="hint" id="settingsError"></span></div>
+          <p class="hint">Ctrl+Enter applies.</p>
+        </div>
+        <p class="hint">Edits are kept in <code>target/deckview/edits.json</code> until you reset them.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Plugin log</h2>
+      <div id="log"></div>
+    </div>
+  </aside>
+</main>
+<script>
+'use strict';
+let socket, model = null, selected = null;
+const slots = new Map();      // key -> slot
+const layouts = new Map();    // url -> layout json (or a promise)
+const $ = (id) => document.getElementById(id);
+
+function send(message) { if (socket && socket.readyState === 1) socket.send(JSON.stringify(message)); }
+
+function connect() {
+  socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  socket.onmessage = (event) => receive(JSON.parse(event.data));
+  socket.onclose = () => { setStatus('deckview is not running — restart it, then this page reconnects', ''); setTimeout(connect, 1500); };
+}
+
+function receive(message) {
+  switch (message.t) {
+    case 'snapshot': model = message; slots.clear(); for (const s of message.slots) slots.set(s.key, s);
+      if (followHash()) break;
+      build(); remember(); break;
+    case 'slot': slots.set(message.slot.key, message.slot); paint(message.slot.key);
+      if (selected === message.slot.key) inspect(selected, false); break;
+    case 'flash': flash(message.key, message.kind); break;
+    case 'log': appendLog(message.line); break;
+    case 'plugin': model && (model.plugin = message.status); showPlugin(); break;
+    case 'globals': model && (model.globals = message.globals); showGlobals(); break;
+  }
+}
+
+function setStatus(text, cls) { const s = $('status'); s.textContent = text; s.className = 'status ' + (cls || ''); }
+function showPlugin() { setStatus(`plugin ${model.plugin}`, model.plugin === 'running' ? 'running' : ''); $('status').title = model.pluginPath; }
+function showGlobals() { $('demo').value = (model.globals && model.globals.demo_mode) || 'off'; }
+
+function build() {
+  // Header.
+  const profile = $('profile');
+  profile.textContent = '';
+  model.profiles.forEach((p, i) => profile.add(new Option(`${p.name} (${p.model})`, i, false, i === model.view.profile)));
+  const pages = $('pages');
+  pages.textContent = '';
+  const current = model.profiles[model.view.profile];
+  current.pages.forEach((page, i) => {
+    const b = document.createElement('button');
+    b.textContent = page.name || `Page ${i + 1}`;
+    b.className = page.id === model.view.page ? 'on' : '';
+    b.onclick = () => send({ t: 'view', profile: model.view.profile, page: page.id });
+    pages.appendChild(b);
+  });
+  if (model.view.folder > 0) {
+    const f = document.createElement('button');
+    f.className = 'on'; f.textContent = `📁 ${model.view.pageName || 'folder'}`; f.disabled = true;
+    pages.appendChild(f);
+  }
+  showPlugin(); showGlobals();
+  $('log').textContent = ''; model.log.forEach(appendLog);
+
+  // The deck.
+  const deck = $('deck'), { columns, rows, dials, dialGrid } = model.deck;
+  deck.textContent = '';
+  const keys = document.createElement('div');
+  keys.className = 'keys';
+  keys.style.gridTemplateColumns = `repeat(${columns}, 112px)`;
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const key = `k:${column},${row}`;
+      const el = document.createElement('div');
+      el.className = 'key'; el.id = `slot-${key}`;
+      wireKey(el, key);
+      keys.appendChild(el);
+    }
+  }
+  deck.appendChild(keys);
+  if (dials > 0) {
+    const strip = document.createElement('div');
+    strip.className = 'strip';
+    for (let i = 0; i < dials; i++) {
+      const key = `e:${i}`;
+      const panel = document.createElement('div');
+      panel.className = 'panel'; panel.id = `slot-${key}`;
+      wirePanel(panel, key);
+      strip.appendChild(panel);
+    }
+    if (dialGrid > 0) {
+      // Dials in a grid over the keys, numbered left to right, top to bottom.
+      strip.classList.add('grid');
+      strip.style.gridTemplateColumns = `repeat(${dialGrid}, 200px)`;
+      deck.insertBefore(strip, keys);
+    } else {
+      // The strip sets the deck's width; keys centre over it as on the real deck.
+      deck.appendChild(strip);
+    }
+  }
+  buildControls(dials);
+  for (const key of document.querySelectorAll('[id^="slot-"]')) paint(key.id.slice(5));
+  if (selected && !document.getElementById(`slot-${selected}`)) selected = null;
+  inspect(selected, true);
+}
+
+// --- keys ------------------------------------------------------------------------------------
+
+function wireKey(el, key) {
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.altKey) return;
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('pressed');
+    send({ t: 'key', key, down: true });
+  });
+  const up = () => { if (!el.classList.contains('pressed')) return; el.classList.remove('pressed'); send({ t: 'key', key, down: false }); };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('contextmenu', (e) => { e.preventDefault(); select(key); });
+  el.addEventListener('click', (e) => { if (e.altKey) select(key); });
+}
+
+function paint(key) {
+  const el = document.getElementById(`slot-${key}`);
+  if (!el) return;
+  const slot = slots.get(key);
+  if (key.startsWith('e:')) return paintPanel(el, slot);
+  const flashes = [...el.querySelectorAll('.flash')];
+  el.textContent = '';
+  el.classList.toggle('empty', !slot);
+  el.classList.toggle('selected', selected === key);
+  if (slot) {
+    if (slot.image) {
+      const img = new Image(); img.src = slot.image; img.alt = ''; el.appendChild(img);
+    } else if (!slot.plugin) {
+      const n = document.createElement('div'); n.className = 'native'; n.textContent = slot.name || slot.uuid.split('.').pop(); el.appendChild(n);
+    }
+    if (slot.title) { const t = document.createElement('div'); t.className = 'title'; t.textContent = slot.title; el.appendChild(t); }
+    el.title = `${slot.name}\n${slot.uuid}`;
+  } else {
+    el.title = 'Empty — right-click to place an action';
+  }
+  flashes.forEach((f) => el.appendChild(f));
+}
+
+function flash(key, kind) {
+  const el = document.getElementById(`slot-${key}`);
+  if (!el) return;
+  const f = document.createElement('div');
+  f.className = `flash ${kind}`; f.textContent = kind === 'ok' ? '✓' : '⚠';
+  el.appendChild(f);
+  setTimeout(() => f.remove(), 1200);
+}
+
+// --- the touch strip -------------------------------------------------------------------------
+
+function wirePanel(el, key) {
+  let timer = null, held = false;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.altKey) return;
+    held = false;
+    const r = el.getBoundingClientRect();
+    const x = Math.round((e.clientX - r.left) * 200 / r.width), y = Math.round((e.clientY - r.top) * 100 / r.height);
+    timer = setTimeout(() => { held = true; timer = null; send({ t: 'tap', key, hold: true, x, y }); }, 500);
+    el.dataset.pos = `${x},${y}`;
+  });
+  el.addEventListener('pointerup', () => {
+    if (timer) { clearTimeout(timer); timer = null; const [x, y] = el.dataset.pos.split(',').map(Number); send({ t: 'tap', key, hold: false, x, y }); }
+  });
+  el.addEventListener('pointerleave', () => { if (timer) { clearTimeout(timer); timer = null; } });
+  el.addEventListener('contextmenu', (e) => { e.preventDefault(); select(key); });
+  el.addEventListener('click', (e) => { if (e.altKey) select(key); });
+  el.addEventListener('wheel', (e) => wheel(e, key), { passive: false });
+}
+
+// Elgato's built-in layouts, near enough to see what a plugin puts in them.
+const BUILTIN = {
+  $X1: [{ key: 'title', type: 'text', rect: [16, 10, 168, 24], alignment: 'center', font: { size: 16 } },
+        { key: 'icon', type: 'pixmap', rect: [76, 40, 48, 48] }],
+  $A0: [{ key: 'title', type: 'text', rect: [16, 10, 168, 24], alignment: 'center', font: { size: 16 } },
+        { key: 'full-canvas', type: 'pixmap', rect: [0, 0, 200, 100] }],
+  $A1: [{ key: 'title', type: 'text', rect: [16, 10, 168, 24], font: { size: 16 } },
+        { key: 'icon', type: 'pixmap', rect: [16, 40, 48, 48] },
+        { key: 'value', type: 'text', rect: [76, 40, 108, 32], alignment: 'right', font: { size: 24 } }],
+  $B1: [{ key: 'title', type: 'text', rect: [16, 10, 168, 24], font: { size: 16 } },
+        { key: 'icon', type: 'pixmap', rect: [16, 40, 48, 48] },
+        { key: 'value', type: 'text', rect: [76, 40, 108, 32], alignment: 'right', font: { size: 24 } },
+        { key: 'indicator', type: 'bar', rect: [76, 74, 108, 20], range: { min: 0, max: 100 } }],
+  $B2: [{ key: 'title', type: 'text', rect: [16, 10, 168, 24], font: { size: 16 } },
+        { key: 'icon', type: 'pixmap', rect: [16, 40, 48, 48] },
+        { key: 'value', type: 'text', rect: [76, 40, 108, 32], alignment: 'right', font: { size: 24 } },
+        { key: 'indicator', type: 'gbar', rect: [76, 74, 108, 20], range: { min: 0, max: 100 } }],
+  $C1: [{ key: 'title', type: 'text', rect: [16, 10, 168, 24], font: { size: 16 } },
+        { key: 'icon1', type: 'pixmap', rect: [16, 40, 24, 24] },
+        { key: 'indicator1', type: 'bar', rect: [48, 42, 136, 20], range: { min: 0, max: 100 } },
+        { key: 'icon2', type: 'pixmap', rect: [16, 70, 24, 24] },
+        { key: 'indicator2', type: 'bar', rect: [48, 72, 136, 20], range: { min: 0, max: 100 } }],
+};
+
+function layoutItems(url) {
+  if (BUILTIN[url]) return BUILTIN[url];
+  const known = layouts.get(url);
+  if (known && !(known instanceof Promise)) return known;
+  if (!known) {
+    layouts.set(url, fetch(url).then((r) => r.json()).then((json) => {
+      layouts.set(url, json.items || []);
+      for (const [k, s] of slots) if (s.layout === url) paint(k);
+    }).catch(() => layouts.set(url, BUILTIN.$X1)));
+  }
+  return null;
+}
+
+function paintPanel(el, slot) {
+  const flashes = [...el.querySelectorAll('.flash')];
+  el.textContent = '';
+  el.classList.toggle('selected', selected === el.id.slice(5));
+  if (!slot) { el.title = 'Empty dial — right-click to place an action'; flashes.forEach((f) => el.appendChild(f)); return; }
+  el.title = `${slot.name}\n${slot.uuid}`;
+  if (!slot.plugin) {
+    const n = document.createElement('div'); n.className = 'item'; n.style.cssText = 'inset:0;display:flex;align-items:center;justify-content:center;color:#7f97a5';
+    n.textContent = slot.name; el.appendChild(n); return;
+  }
+  const items = layoutItems(slot.layout);
+  if (!items) return;
+  const defaults = { title: slot.name, icon: slot.icon };
+  for (const base of items) {
+    let value = slot.feedback[base.key];
+    let item = { ...base };
+    if (value && typeof value === 'object' && !Array.isArray(value)) { item = { ...item, ...value }; value = value.value; }
+    if (value === undefined) value = base.value !== undefined && base.value !== '' ? base.value : defaults[base.key];
+    if (item.enabled === false) continue;
+    const [x, y, w, h] = item.rect || [0, 0, 200, 100];
+    const box = document.createElement('div');
+    box.className = 'item';
+    box.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;opacity:${item.opacity ?? 1};`;
+    if (item.background) box.style.background = item.background;
+    if (item.type === 'pixmap') {
+      if (value) { const img = new Image(); img.src = value.startsWith('data:') || value.startsWith('/') ? value : `/bundle/${value}`; box.appendChild(img); }
+    } else if (item.type === 'text') {
+      const f = item.font || {};
+      box.style.color = item.color || '#fff';
+      box.style.fontSize = `${f.size || 14}px`; box.style.fontWeight = f.weight || 400;
+      box.style.textAlign = item.alignment || 'left'; box.style.lineHeight = `${h}px`;
+      box.style.whiteSpace = 'nowrap'; box.style.textOverflow = item['text-overflow'] === 'clip' ? 'clip' : 'ellipsis';
+      box.textContent = value ?? '';
+    } else if (item.type === 'bar' || item.type === 'gbar') {
+      const range = item.range || { min: 0, max: 100 };
+      const v = Math.max(0, Math.min(1, ((Number(value) || 0) - range.min) / ((range.max - range.min) || 1)));
+      const bw = item.border_w ?? 2;
+      box.style.background = item.bar_bg_c || '#333';
+      box.style.border = `${bw}px solid ${item.bar_border_c || '#fff'}`;
+      box.style.borderRadius = '2px';
+      const fill = document.createElement('div');
+      fill.style.cssText = `height:100%;width:${v * 100}%;background:${item.bar_fill_c || '#fff'};`;
+      box.appendChild(fill);
+    }
+    el.appendChild(box);
+  }
+  flashes.forEach((f) => el.appendChild(f));
+}
+
+// --- dials -----------------------------------------------------------------------------------
+
+// Every dial gesture as a button, off the deck so the deck stays a picture of the deck.
+function buildControls(dials) {
+  const bar = $('controls');
+  bar.textContent = '';
+  for (let i = 0; i < dials; i++) {
+    const key = `e:${i}`;
+    const group = document.createElement('div');
+    group.className = 'control-group'; group.id = `controls-${key}`;
+    group.classList.toggle('selected', selected === key);
+    const label = document.createElement('span'); label.textContent = `Dial ${i + 1}`;
+    group.appendChild(label);
+    const button = (text, title, action) => {
+      const b = document.createElement('button'); b.textContent = text; b.title = title; b.onclick = action; group.appendChild(b);
+    };
+    button('◀', 'Turn left one detent', () => rotate(key, -1));
+    button('▶', 'Turn right one detent', () => rotate(key, 1));
+    button('Push', 'Push the dial in and let go', () => { send({ t: 'dial', key, down: true }); send({ t: 'dial', key, down: false }); });
+    button('Tap', 'Tap the strip above the dial', () => send({ t: 'tap', key, hold: false, x: 100, y: 50 }));
+    button('Hold', 'Long touch on the strip above the dial', () => send({ t: 'tap', key, hold: true, x: 100, y: 50 }));
+    bar.appendChild(group);
+  }
+}
+
+let lastWheel = 0;
+function wheel(e, key) {
+  e.preventDefault();
+  const now = performance.now();
+  if (now - lastWheel < 70) return;   // a trackpad sends dozens; a detent is a detent
+  lastWheel = now;
+  rotate(key, e.deltaY > 0 ? 1 : -1);
+}
+
+function rotate(key, ticks) {
+  send({ t: 'rotate', key, ticks, pressed: false });
+}
+
+// --- inspector -------------------------------------------------------------------------------
+
+function select(key) {
+  selected = key;
+  for (const g of document.querySelectorAll('.control-group')) g.classList.toggle('selected', g.id === `controls-${key}`); for (const k of document.querySelectorAll('[id^="slot-"]')) paint(k.id.slice(5)); inspect(key, true); }
+
+function inspect(key, fresh) {
+  $('none').hidden = !!key; $('editor').hidden = !key;
+  if (!key) return;
+  const slot = slots.get(key);
+  const dial = key.startsWith('e:');
+  const where = dial ? `Dial ${Number(key.slice(2)) + 1}` : `Key column ${Number(key.slice(2).split(',')[0]) + 1}, row ${Number(key.split(',')[1]) + 1}`;
+  $('where').textContent = `${where} — ${slot ? slot.name : 'empty'}`;
+  const action = $('action');
+  if (fresh) {
+    action.textContent = '';
+    action.add(new Option('(empty)', ''));
+    const controller = dial ? 'Encoder' : 'Keypad';
+    for (const a of model.actions) if (a.controllers.includes(controller)) action.add(new Option(a.name, a.uuid));
+    if (slot && !model.actions.some((a) => a.uuid === slot.uuid)) action.add(new Option(slot.name || slot.uuid, slot.uuid));
+    action.value = slot ? slot.uuid : '';
+  }
+  loadInspector(slot);
+  const area = $('settings');
+  if (fresh || document.activeElement !== area) area.value = slot ? JSON.stringify(slot.settings, null, 2) : '';
+  area.disabled = !slot;
+  $('settingsError').textContent = '';
+}
+
+// The plugin's own Property Inspector, connected the way the app connects it: the five-argument
+// global, then a socket to this server, which relays between it and the plugin.
+let piContext = null;
+function loadInspector(slot) {
+  const frame = $('pi');
+  const usable = !!(slot && slot.plugin);
+  frame.hidden = !usable; $('pi-none').hidden = usable || !slot;
+  if (!usable) { if (piContext) { frame.src = 'about:blank'; piContext = null; } return; }
+  if (piContext === slot.context) return;
+  piContext = slot.context;
+  frame.onload = () => {
+    const win = frame.contentWindow;
+    if (!win || typeof win.connectElgatoStreamDeckSocket !== 'function') return;
+    const actionInfo = {
+      action: slot.uuid, context: slot.context, device: '',
+      payload: { settings: slot.settings, coordinates: { column: slot.column, row: slot.row }, controller: slot.controller },
+    };
+    win.connectElgatoStreamDeckSocket(location.port || '80', slot.context, 'registerPropertyInspector',
+      JSON.stringify(model.info), JSON.stringify(actionInfo));
+  };
+  frame.src = `/bundle/propertyinspector/pi.html?context=${slot.context}`;
+}
+for (const [tab, pane] of [['tab-pi', 'pane-pi'], ['tab-json', 'pane-json']]) {
+  $(tab).onclick = () => {
+    for (const [t, p] of [['tab-pi', 'pane-pi'], ['tab-json', 'pane-json']]) { $(t).classList.toggle('on', t === tab); $(p).hidden = p !== pane; }
+  };
+}
+
+$('action').onchange = () => { if (selected) send({ t: 'assign', key: selected, uuid: $('action').value }); };
+$('apply').onclick = () => {
+  if (!selected) return;
+  try {
+    const settings = JSON.parse($('settings').value || '{}');
+    if (typeof settings !== 'object' || Array.isArray(settings)) throw new Error('settings must be a JSON object');
+    send({ t: 'settings', key: selected, settings });
+    $('settingsError').textContent = 'sent';
+  } catch (error) { $('settingsError').textContent = error.message; $('settingsError').className = 'hint error'; }
+};
+$('settings').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('apply').click(); });
+
+// --- header ----------------------------------------------------------------------------------
+
+$('profile').onchange = () => send({ t: 'view', profile: Number($('profile').value) });
+$('demo').onchange = () => send({ t: 'globals', globals: { demo_mode: $('demo').value } });
+$('restart').onclick = () => send({ t: 'restart' });
+$('reset').onclick = () => { if (confirm('Forget every edit made here and go back to the profiles as shipped?')) send({ t: 'reset' }); };
+const zoom = $('zoom');
+try { zoom.value = localStorage.getItem('deckview-zoom') || '1'; } catch (_) {}
+// CSS zoom rather than a transform, so a zoomed deck takes the room it shows in and scrolls.
+const applyZoom = () => { $('scale').style.zoom = zoom.value; try { localStorage.setItem('deckview-zoom', zoom.value); } catch (_) {} };
+zoom.oninput = applyZoom;
+applyZoom();
+
+function appendLog(line) {
+  const log = $('log');
+  const stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 4;
+  log.append(line + '\n');
+  while (log.childNodes.length > 400) log.removeChild(log.firstChild);
+  if (stick) log.scrollTop = log.scrollHeight;
+}
+
+// The view lives in the URL — `#StarDeck Plus/Flight` — so a reload or a bookmark comes back to it.
+let hashFollowed = false;
+function followHash() {
+  if (hashFollowed) return false;
+  hashFollowed = true;
+  const [name, page] = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (!name) return false;
+  const index = model.profiles.findIndex((p) => p.name === name);
+  if (index < 0) return false;
+  const pageId = model.profiles[index].pages.find((p) => p.name === page)?.id;
+  if (index === model.view.profile && (!pageId || pageId === model.view.page)) return false;
+  send({ t: 'view', profile: index, page: pageId });
+  return true;
+}
+function remember() {
+  const profile = model.profiles[model.view.profile];
+  const page = profile.pages.find((p) => p.id === model.view.page);
+  const hash = '#' + encodeURIComponent(profile.name + (page && page.name ? '/' + page.name : ''));
+  if (location.hash !== hash) history.replaceState(null, '', hash);
+}
+window.addEventListener('hashchange', () => { hashFollowed = false; if (model && followHash()) return; });
+
+// `?settle=<ms>` holds the page's load open that long, so a headless screenshot waits for real frames.
+const settle = new URLSearchParams(location.search).get('settle');
+if (settle) { const hold = new Image(); hold.src = `/settle/${Number(settle) || 0}`; }
+// `?select=e:0` opens the inspector on that key or dial.
+selected = new URLSearchParams(location.search).get('select');
+
+connect();
+</script>
+</body>
+</html>

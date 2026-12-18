@@ -1,0 +1,636 @@
+{
+  "Name": "SC OpenDeck",
+  "Version": "1.0.1.0",
+  "Author": "SC OpenDeck Contributors",
+  "UUID": "org.sc-opendeck.plugin",
+  "Description": "Unofficial OpenDeck / Stream Deck telemetry and action plugin for Star Citizen. Requires the in-game telemetry service to be enabled.",
+  "Icon": "imgs/plugin",
+  "Category": "SC OpenDeck",
+  "CategoryIcon": "imgs/category",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "linux",
+      "MinimumVersion": "0"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "CodePathWin": "sc-streamdeck.exe",
+  "CodePathLin": "sc-streamdeck",
+  "PropertyInspectorPath": "propertyinspector/pi.html",
+  "Actions": [
+    {
+      "UUID": "org.sc-opendeck.plugin.trigger",
+      "Name": "Trigger Action",
+      "Tooltip": "Fire a Star Citizen action, such as toggling the landing gear.",
+      "Description": "assistant/trigger.md",
+      "SettingsSchema": "assistant/trigger.json",
+      "Icon": "imgs/actions/trigger",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "States": [
+        {
+          "Image": "imgs/key/trigger-0",
+          "Name": "Default",
+          "ShowTitle": true
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.state-toggle",
+      "Name": "State Toggle",
+      "Tooltip": "Fire an action and mirror the resulting ship state back onto the key.",
+      "Description": "assistant/state-toggle.md",
+      "SettingsSchema": "assistant/state-toggle.json",
+      "Icon": "imgs/actions/state-toggle",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "imgs/key/state-toggle-0",
+          "Name": "Unknown",
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key/state-toggle-1",
+          "Name": "Off",
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key/state-toggle-2",
+          "Name": "On",
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key/state-toggle-3",
+          "Name": "Deploying",
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key/state-toggle-4",
+          "Name": "Retracting",
+          "ShowTitle": true
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.gauge",
+      "Name": "Gauge",
+      "Tooltip": "Display a live telemetry value, such as altitude or fuel.",
+      "Description": "assistant/gauge.md",
+      "SettingsSchema": "assistant/gauge.json",
+      "Icon": "imgs/actions/gauge",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/gauge-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.boost",
+      "Name": "Boost",
+      "Tooltip": "Boost in one key: output while it spools, reserves while it runs, red when critical.",
+      "Description": "assistant/boost.md",
+      "SettingsSchema": "assistant/boost.json",
+      "Icon": "imgs/actions/boost",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/boost-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.master-mode",
+      "Name": "Master Mode",
+      "Tooltip": "The ship's master mode — Navigation, SCM or SMP — and a press to switch.",
+      "Description": "assistant/master-mode.md",
+      "SettingsSchema": "assistant/master-mode.json",
+      "Icon": "imgs/actions/master-mode",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/master-mode-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.operator-mode",
+      "Name": "Operator Mode",
+      "Tooltip": "The seat's operator mode — flight, guns, missiles, scanning, mining… — and a press to change it.",
+      "Description": "assistant/operator-mode.md",
+      "SettingsSchema": "assistant/operator-mode.json",
+      "Icon": "imgs/actions/operator-mode",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/operator-mode-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.quantum-drive",
+      "Name": "Quantum Drive",
+      "Tooltip": "The quantum drive: ready, aligning, travelling or cooling down, with spool, calibration and destination.",
+      "Description": "assistant/quantum-drive.md",
+      "SettingsSchema": "assistant/quantum-drive.json",
+      "Icon": "imgs/actions/quantum-drive",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/quantum-drive-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.navigation",
+      "Name": "Navigation",
+      "Tooltip": "Where you are: the place, its parent and how deep it sits. Press to zoom out a level, hold to come back.",
+      "Description": "assistant/navigation.md",
+      "SettingsSchema": "assistant/navigation.json",
+      "Icon": "imgs/actions/navigation",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/navigation-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.mission",
+      "Name": "Mission",
+      "Tooltip": "The contract you track: objectives done, time left, and a flash when an objective completes.",
+      "Description": "assistant/mission.md",
+      "SettingsSchema": "assistant/mission.json",
+      "Icon": "imgs/actions/mission",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/mission-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.flight-instrument",
+      "Name": "Flight Instrument",
+      "Tooltip": "One flight instrument (heading, speed, altitude, radar altitude, vertical speed or atmosphere) as digits, a graphic or a lens.",
+      "Description": "assistant/flight-instrument.md",
+      "SettingsSchema": "assistant/flight-instrument.json",
+      "Icon": "imgs/actions/flight-instrument",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/flight-instrument-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.pilot",
+      "Name": "Pilot",
+      "Tooltip": "Your CrimeStat as the game's emblem, or your name with it; an armistice badge where weapons are locked.",
+      "Description": "assistant/pilot.md",
+      "SettingsSchema": "assistant/pilot.json",
+      "Icon": "imgs/actions/pilot",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/pilot-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.ship-status",
+      "Name": "Ship Status",
+      "Tooltip": "One vital of the ship you are seated in: shields, hull, fuel, or all of them, with low and critical warnings.",
+      "Description": "assistant/ship-status.md",
+      "SettingsSchema": "assistant/ship-status.json",
+      "Icon": "imgs/actions/ship-status",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/ship-status-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.page-nav",
+      "Name": "Profile Navigation",
+      "Tooltip": "Move between the pages of a StarDeck profile: a tab, home, next, previous or a page key.",
+      "Description": "assistant/page-nav.md",
+      "SettingsSchema": "assistant/page-nav.json",
+      "Icon": "imgs/actions/page-nav",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/page-nav-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.annunciator",
+      "Name": "Annunciator",
+      "Tooltip": "Display one of the ten ship annunciator lamps.",
+      "Description": "assistant/annunciator.md",
+      "SettingsSchema": "assistant/annunciator.json",
+      "Icon": "imgs/actions/annunciator",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "imgs/key/annunciator-0",
+          "Name": "Off",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/key/annunciator-1",
+          "Name": "Nominal",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/key/annunciator-2",
+          "Name": "Caution",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/key/annunciator-3",
+          "Name": "Caution (Flashing)",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/key/annunciator-4",
+          "Name": "Warning",
+          "ShowTitle": false
+        },
+        {
+          "Image": "imgs/key/annunciator-5",
+          "Name": "Warning (Flashing)",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.status",
+      "Name": "Game",
+      "Tooltip": "Show the telemetry connection state; press to force a reconnect.",
+      "Description": "assistant/status.md",
+      "SettingsSchema": "assistant/status.json",
+      "Icon": "imgs/actions/status",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/status-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.encoder-master-mode",
+      "Name": "Master Mode",
+      "Tooltip": "Turn right for NAV, left for SCM; push to cycle.",
+      "Description": "assistant/encoder-master-mode.md",
+      "SettingsSchema": "assistant/encoder-master-mode.json",
+      "Icon": "imgs/actions/encoder-master-mode",
+      "Controllers": [
+        "Encoder"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/encoder-master-mode-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ],
+      "Encoder": {
+        "layout": "layouts/instruments.json",
+        "Icon": "imgs/key/encoder-master-mode",
+        "StackColor": "#1c9ad6",
+        "TriggerDescription": {
+          "Push": "Cycle master mode",
+          "Rotate": "Right for NAV, left for SCM",
+          "Touch": "Cycle master mode",
+          "LongTouch": "Nothing"
+        }
+      }
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.encoder-instruments",
+      "Name": "Flight Instruments",
+      "Tooltip": "Instruments and readouts on the dial display; turn to switch, or set the turn to act.",
+      "Description": "assistant/encoder-instruments.md",
+      "SettingsSchema": "assistant/encoder-instruments.json",
+      "Icon": "imgs/actions/encoder-instruments",
+      "Controllers": [
+        "Encoder"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/encoder-instruments-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ],
+      "Encoder": {
+        "layout": "layouts/instruments.json",
+        "Icon": "imgs/key/encoder-instruments",
+        "StackColor": "#4a5f6d",
+        "TriggerDescription": {
+          "Push": "Next instrument, or what On press sets",
+          "Rotate": "Next instrument, or what Turn sets",
+          "Touch": "Next instrument",
+          "LongTouch": "Back to the starting instrument"
+        }
+      }
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.encoder-navigation",
+      "Name": "Navigation",
+      "Tooltip": "Location and quantum travel on the dial display; turn for the other page, push for QT mode.",
+      "Description": "assistant/encoder-navigation.md",
+      "SettingsSchema": "assistant/encoder-navigation.json",
+      "Icon": "imgs/actions/encoder-navigation",
+      "Controllers": [
+        "Encoder"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/encoder-navigation-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ],
+      "Encoder": {
+        "layout": "layouts/instruments.json",
+        "Icon": "imgs/key/encoder-navigation",
+        "StackColor": "#4a5f6d",
+        "TriggerDescription": {
+          "Push": "Select quantum mode",
+          "Rotate": "Location or quantum page",
+          "Touch": "Select quantum mode",
+          "LongTouch": "Back to the first page"
+        }
+      }
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.encoder-game",
+      "Name": "Game",
+      "Tooltip": "The game session's state and its frame rate over time on the dial display; push for the other tab.",
+      "Description": "assistant/encoder-game.md",
+      "SettingsSchema": "assistant/encoder-game.json",
+      "Icon": "imgs/actions/encoder-game",
+      "Controllers": [
+        "Encoder"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/encoder-game-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ],
+      "Encoder": {
+        "layout": "layouts/instruments.json",
+        "Icon": "imgs/key/encoder-game",
+        "StackColor": "#4a5f6d",
+        "TriggerDescription": {
+          "Push": "State or performance",
+          "Rotate": "Graph window",
+          "Touch": "Reset min and max",
+          "LongTouch": "Back to the first tab"
+        }
+      }
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.encoder-mission",
+      "Name": "Mission",
+      "Tooltip": "The contract you track and its current objective on the dial display; push for the other tab.",
+      "Description": "assistant/encoder-mission.md",
+      "SettingsSchema": "assistant/encoder-mission.json",
+      "Icon": "imgs/actions/encoder-mission",
+      "Controllers": [
+        "Encoder"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/encoder-mission-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ],
+      "Encoder": {
+        "layout": "layouts/instruments.json",
+        "Icon": "imgs/key/encoder-mission",
+        "StackColor": "#4a5f6d",
+        "TriggerDescription": {
+          "Push": "Contract or objective",
+          "Rotate": "Scroll the objective",
+          "Touch": "Show the tab touched",
+          "LongTouch": "Back to the first tab"
+        }
+      }
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.encoder-pilot",
+      "Name": "Pilot",
+      "Tooltip": "Your name and CrimeStat, and the law where you are, on the dial display; push for the other tab.",
+      "Description": "assistant/encoder-pilot.md",
+      "SettingsSchema": "assistant/encoder-pilot.json",
+      "Icon": "imgs/actions/encoder-pilot",
+      "Controllers": [
+        "Encoder"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/encoder-pilot-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ],
+      "Encoder": {
+        "layout": "layouts/instruments.json",
+        "Icon": "imgs/key/encoder-pilot",
+        "StackColor": "#4a5f6d",
+        "TriggerDescription": {
+          "Push": "Pilot or law",
+          "Rotate": "Name or ladder",
+          "Touch": "Show the tab touched",
+          "LongTouch": "Back to the first tab"
+        }
+      }
+    },
+    {
+      "UUID": "org.sc-opendeck.plugin.encoder-ship",
+      "Name": "Ship",
+      "Tooltip": "Shields, hull, fuel, weapon preset and countermeasures of the ship you are seated in, on tabs.",
+      "Description": "assistant/encoder-ship.md",
+      "SettingsSchema": "assistant/encoder-ship.json",
+      "Icon": "imgs/actions/encoder-ship",
+      "Controllers": [
+        "Encoder"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key/encoder-ship-0",
+          "Name": "Default",
+          "ShowTitle": false
+        }
+      ],
+      "Encoder": {
+        "layout": "layouts/instruments.json",
+        "Icon": "imgs/key/encoder-ship",
+        "StackColor": "#4a5f6d",
+        "TriggerDescription": {
+          "Push": "Next style",
+          "Rotate": "Next tab",
+          "Touch": "Show the tab touched",
+          "LongTouch": "Back to ALL"
+        }
+      }
+    }
+  ],
+  "Profiles": [
+    {
+      "Name": "profiles/SC OpenDeck MK2",
+      "DeviceType": 0,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true
+    },
+    {
+      "Name": "profiles/SC OpenDeck XL",
+      "DeviceType": 2,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true
+    },
+    {
+      "Name": "profiles/SC OpenDeck Plus",
+      "DeviceType": 7,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true
+    },
+    {
+      "Name": "profiles/SC OpenDeck Plus XL",
+      "DeviceType": 13,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true
+    },
+    {
+      "Name": "profiles/SC OpenDeck Galleon",
+      "DeviceType": 12,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true
+    },
+    {
+      "Name": "profiles/SC OpenDeck Virtual",
+      "DeviceType": 11,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true
+    },
+    {
+      "Name": "profiles/SC OpenDeck Mini",
+      "DeviceType": 1,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true
+    },
+    {
+      "Name": "profiles/SC OpenDeck Neo",
+      "DeviceType": 9,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true
+    },
+    {
+      "Name": "profiles/SC OpenDeck Mobile",
+      "DeviceType": 3,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true
+    }
+  ],
+  "ApplicationsToMonitor": {
+    "windows": [
+      "StarCitizen.exe",
+      "StarCitizenDev.exe"
+    ],
+    "linux": [
+      "StarCitizen.exe"
+    ]
+  }
+}

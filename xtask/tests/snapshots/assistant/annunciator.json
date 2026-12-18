@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "field_id": {
+      "title": "Lamp",
+      "description": "Which warning lamp the key shows, e.g. shields, hull, fuel, oxygen. The key shows nothing useful without it.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "ann_pwr",
+          "title": "Power Annunciator"
+        },
+        {
+          "const": "ann_wpn",
+          "title": "Weapons Annunciator"
+        },
+        {
+          "const": "ann_thr",
+          "title": "Thrusters Annunciator"
+        },
+        {
+          "const": "ann_shld",
+          "title": "Shields Annunciator"
+        },
+        {
+          "const": "ann_cool",
+          "title": "Cooling Annunciator"
+        },
+        {
+          "const": "ann_qdrv",
+          "title": "Quantum Drive Annunciator"
+        },
+        {
+          "const": "ann_radr",
+          "title": "Radar Annunciator"
+        },
+        {
+          "const": "ann_prox",
+          "title": "Proximity Annunciator"
+        },
+        {
+          "const": "ann_hit",
+          "title": "Hit Annunciator"
+        },
+        {
+          "const": "ann_misl",
+          "title": "Missile Annunciator"
+        }
+      ]
+    },
+    "label_text": {
+      "title": "Label",
+      "description": "Text drawn on the lamp. Unset shows the stock lamp art with its own label.",
+      "type": "string",
+      "maxLength": 32
+    },
+    "label_size": {
+      "title": "Label size",
+      "description": "Size of the label text, when a label is set. Unset: Auto.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "s",
+          "title": "Small"
+        },
+        {
+          "const": "m",
+          "title": "Medium"
+        },
+        {
+          "const": "l",
+          "title": "Large"
+        },
+        {
+          "const": "xl",
+          "title": "Extra large"
+        }
+      ]
+    },
+    "see_through": {
+      "title": "See-through",
+      "description": "When true, the key has no background of its own, so the page background shows through.",
+      "type": "boolean"
+    },
+    "dead_tint": {
+      "title": "Death tint",
+      "description": "When true (the default), the key is tinted red while the player is dead.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "field_id"
+  ]
+}

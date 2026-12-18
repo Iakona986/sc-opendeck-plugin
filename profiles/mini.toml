@@ -1,0 +1,87 @@
+# Stream Deck Mini (3x2): the page key bottom middle, STATUS bottom right.
+name = "SC OpenDeck Mini"
+deck = "mini"
+
+[[page]]
+name = "Flight"
+label = "PILOT"
+key = [
+  { at = "0,0", kind = "gauge", field = "shields", settings = { visual = "progress", progress_style = "segments", progress_layout = "fill", progress_dir = "btt", bar_corners = "square", bar_motion = "droop", droop_color = "#5555ff", square_size = "xs" } },
+  { at = "1,0", action = "quantum-drive" },
+  { at = "2,0", action = "master-mode", settings = { mm_press = "nav_scm" } },
+  { at = "0,1", kind = "annunciator", field = "ann_hit" },
+  { at = "1,1", kind = "page", target = "Ship" },
+  { at = "2,1", kind = "status" },
+]
+
+[[page]]
+name = "Ship"
+label = "SHIP"
+key = [
+  { at = "0,0", kind = "state-toggle", field = "pwr_shields", settings = { toggle_style = "switch" } },
+  { at = "1,0", kind = "state-toggle", field = "doors_open", settings = { toggle_style = "switch" } },
+  { at = "2,0", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch" } },
+  { at = "0,1", kind = "trigger", game_action = "v_eject" },
+  { at = "1,1", kind = "page", target = "Flight" },
+  { at = "2,1", kind = "status" },
+]
+
+[[page]]
+name = "On Foot"
+label = "SELF"
+key = [
+  { at = "0,0", kind = "gauge", field = "health", settings = { visual = "progress", progress_layout = "fill", progress_dir = "btt", range_min = "0", range_max = "100", accent_color = "#aa0000", track_color = "#550000", bar_motion = "droop", droop_color = "#5d0000", droop_edge = "drip", bg_color = "#000000", bg_opacity = 90, value_size = "xl", press_kind = "keys", press_keys = "v" } },
+  { at = "1,0", kind = "gauge", field = "oxygen", settings = { visual = "ring", progress_style = "segments", bg_opacity = 85 } },
+  { at = "2,0", kind = "trigger", game_action = "mobiglas" },
+  { at = "0,1", action = "operator-mode" },
+  { at = "1,1", kind = "page", target = "Social" },
+  { at = "2,1", kind = "status" },
+]
+
+[[page]]
+name = "Social"
+label = "SOCIAL"
+key = [
+  { at = "0,0", kind = "trigger", game_action = "emote_agree" },
+  { at = "1,0", kind = "trigger", game_action = "emote_angry" },
+  { at = "2,0", kind = "trigger", game_action = "emote_atease" },
+  { at = "0,1", kind = "trigger", game_action = "emote_attention" },
+  { at = "1,1", kind = "page", target = "On Foot" },
+  { at = "2,1", kind = "status" },
+]
+
+[[page]]
+name = "Mining"
+label = "MINE"
+key = [
+  { at = "0,0", kind = "trigger", game_action = "v_mining_use_consumable1" },
+  { at = "1,0", kind = "trigger", game_action = "v_mining_use_consumable2" },
+  { at = "2,0", kind = "trigger", game_action = "v_mining_use_consumable3" },
+  { at = "0,1", kind = "trigger", game_action = "v_mining_use_permanent_modifier" },
+  { at = "1,1", kind = "page", target = "Ship" },
+  { at = "2,1", kind = "status" },
+]
+
+[[page]]
+name = "Salvage"
+label = "SALV"
+key = [
+  { at = "0,0", kind = "trigger", game_action = "v_salvage_cycle_modifiers_left" },
+  { at = "1,0", kind = "trigger", game_action = "v_salvage_cycle_modifiers_right" },
+  { at = "2,0", kind = "trigger", game_action = "v_salvage_cycle_modifiers_structural" },
+  { at = "0,1", kind = "trigger", game_action = "v_salvage_reset_gimbal" },
+  { at = "1,1", kind = "page", target = "Ship" },
+  { at = "2,1", kind = "status" },
+]
+
+[[page]]
+name = "Scanning"
+label = "SCAN"
+key = [
+  { at = "0,0", kind = "trigger", game_action = "v_scanning_trigger_scan", settings = { press_hold = "held" } },
+  { at = "1,0", kind = "trigger", game_action = "v_dec_scan_focus_level" },
+  { at = "2,0", kind = "trigger", game_action = "v_inc_scan_focus_level" },
+  { at = "0,1", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "1,1", kind = "page", target = "Ship" },
+  { at = "2,1", kind = "status" },
+]

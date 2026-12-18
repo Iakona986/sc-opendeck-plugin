@@ -1,0 +1,1367 @@
+# assets.toml — display labels and artwork for every action in `actions.toml`.
+#
+# Hand-curated and never generated. When `actions.toml` gains an action, this file gains a hole,
+# and the coverage test turns that hole into a build failure rather than a blank key.
+#
+# Labels and categories are written here by hand; the game's own labels are localization keys, not
+# display text.
+#
+#   * `label` must fit a 72 px key: 8 characters maximum, same budget as `fields.toml`.
+#   * `category` is the display grouping. It is deliberately allowed to differ from the game's
+#     `category` in `actions.toml` (`spaceship_power` is a lookup key, "Power" is a menu heading).
+#   * `icon` is a plugin-relative, EXTENSION-LESS path — the plugin-manifest convention.
+#     The file on disk is `<icon>.png`. Profile files use the opposite convention and append the
+#     extension themselves; do not store one here.
+#   * `hold_to_confirm` marks the destructive actions, which arm on a 1500 ms hold instead of
+#     firing on `keyDown`. The plugin reads it; it has no effect on `manifest.json`.
+#
+# ARTWORK. Every action is drawn with its generated tile, `imgs/fallback/<action>`
+# (`cargo xtask asset-art`). `glyph` names an SC UI icon under `tools/sc-icons/`; the tile then
+# shows that glyph above the label. Toggle state art is derived from the bound action's tile.
+
+# --- lights_controller ---------------------------------------------------------------------
+
+[[asset]]
+action   = "v_lights"
+label    = "LIGHTS"
+category = "Ship"
+icon     = "imgs/fallback/v_lights"
+glyph    = "3-ship/v_lights__Engineering_Icon_NotificationLights_on.svg"
+
+[[asset]]
+action   = "v_lights_off"
+label    = "LGT OFF"
+category = "Ship"
+icon     = "imgs/fallback/v_lights_off"
+glyph    = "3-ship/v_lights_off__Engineering_Icon_NotificationLights_off.svg"
+
+[[asset]]
+action   = "v_lights_on"
+label    = "LGT ON"
+category = "Ship"
+icon     = "imgs/fallback/v_lights_on"
+glyph    = "3-ship/v_lights__Engineering_Icon_NotificationLights_on.svg"
+
+# --- player --------------------------------------------------------------------------------
+
+[[asset]]
+action   = "mobiglas"
+label    = "MOBIGLAS"
+category = "Player"
+icon     = "imgs/fallback/mobiglas"
+glyph    = "2-player/mobiglas__icon_brand_mobiglas.svg"
+
+[[asset]]
+action   = "toggle_flashlight"
+label    = "FLASHLT"
+category = "Player"
+icon     = "imgs/fallback/toggle_flashlight"
+glyph    = "2-player/toggle_flashlight__icon_common_ship_headlight.svg"
+
+[[asset]]
+action   = "v_starmap"
+label    = "STARMAP"
+category = "Player"
+icon     = "imgs/fallback/v_starmap"
+glyph    = "2-player/v_starmap__MobiGlas-App-Icon-Starmap.svg"
+
+[[asset]]
+action   = "visor_wipe"
+label    = "WIPE"
+category = "Player"
+icon     = "imgs/fallback/visor_wipe"
+glyph    = "2-player/visor_wipe__icon_common_helmet.svg"
+
+# --- player_emotes -------------------------------------------------------------------------
+
+[[asset]]
+action   = "emote_agree"
+label    = "AGREE"
+category = "Emotes"
+icon     = "imgs/fallback/emote_agree"
+glyph    = "2-player/emote_agree__icon_common_hand.svg"
+
+[[asset]]
+action   = "emote_angry"
+label    = "ANGRY"
+category = "Emotes"
+icon     = "imgs/fallback/emote_angry"
+glyph    = "2-player/emote_angry__icon_common_unarmed_combat.svg"
+
+[[asset]]
+action   = "emote_atease"
+label    = "AT EASE"
+category = "Emotes"
+icon     = "imgs/fallback/emote_atease"
+glyph    = "2-player/emote_atease__icon_common_hand.svg"
+
+[[asset]]
+action   = "emote_attention"
+label    = "ATTENTN"
+category = "Emotes"
+icon     = "imgs/fallback/emote_attention"
+glyph    = "2-player/emote_attention__icon_common_hand.svg"
+
+[[asset]]
+action   = "emote_blah"
+label    = "BLAH"
+category = "Emotes"
+icon     = "imgs/fallback/emote_blah"
+glyph    = "2-player/emote_blah__icon_common_unarmed_combat.svg"
+
+[[asset]]
+action   = "emote_bored"
+label    = "BORED"
+category = "Emotes"
+icon     = "imgs/fallback/emote_bored"
+glyph    = "2-player/emote_bored__icon_common_user.svg"
+
+[[asset]]
+action   = "emote_bow"
+label    = "BOW"
+category = "Emotes"
+icon     = "imgs/fallback/emote_bow"
+glyph    = "2-player/emote_bow__icon_common_hand.svg"
+
+[[asset]]
+action   = "emote_burp"
+label    = "BURP"
+category = "Emotes"
+icon     = "imgs/fallback/emote_burp"
+glyph    = "2-player/emote_burp__icon_common_user.svg"
+
+[[asset]]
+action   = "emote_cheer"
+label    = "CHEER"
+category = "Emotes"
+icon     = "imgs/fallback/emote_cheer"
+glyph    = "2-player/emote_cheer__icon_common_favourite.svg"
+
+[[asset]]
+action   = "emote_chicken"
+label    = "CHICKEN"
+category = "Emotes"
+icon     = "imgs/fallback/emote_chicken"
+glyph    = "2-player/emote_chicken__icon_common_unarmed_combat.svg"
+
+[[asset]]
+action   = "emote_clap"
+label    = "CLAP"
+category = "Emotes"
+icon     = "imgs/fallback/emote_clap"
+glyph    = "2-player/emote_clap__icon_common_favourite.svg"
+
+[[asset]]
+action   = "emote_come"
+label    = "COME"
+category = "Emotes"
+icon     = "imgs/fallback/emote_come"
+glyph    = "2-player/emote_come__icon_common_hand.svg"
+
+[[asset]]
+action   = "emote_cry"
+label    = "CRY"
+category = "Emotes"
+icon     = "imgs/fallback/emote_cry"
+glyph    = "2-player/emote_cry__icon_common_user.svg"
+
+[[asset]]
+action   = "emote_dance"
+label    = "DANCE"
+category = "Emotes"
+icon     = "imgs/fallback/emote_dance"
+glyph    = "2-player/emote_dance__icon_common_favourite.svg"
+
+[[asset]]
+action   = "emote_disagree"
+label    = "DISAGREE"
+category = "Emotes"
+icon     = "imgs/fallback/emote_disagree"
+glyph    = "2-player/emote_disagree__icon_common_hand.svg"
+
+[[asset]]
+action   = "emote_failure"
+label    = "FAILURE"
+category = "Emotes"
+icon     = "imgs/fallback/emote_failure"
+glyph    = "2-player/emote_failure__icon_common_user.svg"
+
+[[asset]]
+action   = "emote_flex"
+label    = "FLEX"
+category = "Emotes"
+icon     = "imgs/fallback/emote_flex"
+glyph    = "2-player/emote_flex__icon_common_favourite.svg"
+
+[[asset]]
+action   = "emote_flirt"
+label    = "FLIRT"
+category = "Emotes"
+icon     = "imgs/fallback/emote_flirt"
+glyph    = "2-player/emote_flirt__icon_common_favourite.svg"
+
+[[asset]]
+action   = "emote_gasp"
+label    = "GASP"
+category = "Emotes"
+icon     = "imgs/fallback/emote_gasp"
+glyph    = "2-player/emote_gasp__icon_common_user.svg"
+
+[[asset]]
+action   = "emote_gloat"
+label    = "GLOAT"
+category = "Emotes"
+icon     = "imgs/fallback/emote_gloat"
+glyph    = "2-player/emote_gloat__icon_common_favourite.svg"
+
+[[asset]]
+action   = "emote_greet"
+label    = "GREET"
+category = "Emotes"
+icon     = "imgs/fallback/emote_greet"
+glyph    = "2-player/emote_greet__icon_common_hand.svg"
+
+[[asset]]
+action   = "emote_laugh"
+label    = "LAUGH"
+category = "Emotes"
+icon     = "imgs/fallback/emote_laugh"
+glyph    = "2-player/emote_laugh__icon_common_favourite.svg"
+
+[[asset]]
+action   = "emote_launch"
+label    = "LAUNCH"
+category = "Emotes"
+icon     = "imgs/fallback/emote_launch"
+glyph    = "2-player/emote_launch__icon_common_favourite.svg"
+
+[[asset]]
+action   = "emote_point"
+label    = "POINT"
+category = "Emotes"
+icon     = "imgs/fallback/emote_point"
+glyph    = "2-player/emote_point__icon_common_hand.svg"
+
+[[asset]]
+action   = "emote_rude"
+label    = "RUDE"
+category = "Emotes"
+icon     = "imgs/fallback/emote_rude"
+glyph    = "2-player/emote_rude__icon_common_unarmed_combat.svg"
+
+[[asset]]
+action   = "emote_salute"
+label    = "SALUTE"
+category = "Emotes"
+icon     = "imgs/fallback/emote_salute"
+glyph    = "2-player/emote_salute__icon_common_hand.svg"
+
+[[asset]]
+action   = "emote_sit"
+label    = "SIT"
+category = "Emotes"
+icon     = "imgs/fallback/emote_sit"
+glyph    = "2-player/emote_sit__icon_common_user.svg"
+
+[[asset]]
+action   = "emote_sleep"
+label    = "SLEEP"
+category = "Emotes"
+icon     = "imgs/fallback/emote_sleep"
+glyph    = "2-player/emote_sleep__icon_common_user.svg"
+
+[[asset]]
+action   = "emote_smell"
+label    = "SMELL"
+category = "Emotes"
+icon     = "imgs/fallback/emote_smell"
+glyph    = "2-player/emote_smell__icon_common_user.svg"
+
+[[asset]]
+action   = "emote_taunt"
+label    = "TAUNT"
+category = "Emotes"
+icon     = "imgs/fallback/emote_taunt"
+glyph    = "2-player/emote_taunt__icon_common_unarmed_combat.svg"
+
+[[asset]]
+action   = "emote_threaten"
+label    = "THREATEN"
+category = "Emotes"
+icon     = "imgs/fallback/emote_threaten"
+glyph    = "2-player/emote_threaten__icon_common_unarmed_combat.svg"
+
+[[asset]]
+action   = "emote_wait"
+label    = "WAIT"
+category = "Emotes"
+icon     = "imgs/fallback/emote_wait"
+glyph    = "2-player/emote_wait__icon_common_hand.svg"
+
+[[asset]]
+action   = "emote_wave"
+label    = "WAVE"
+category = "Emotes"
+icon     = "imgs/fallback/emote_wave"
+glyph    = "2-player/emote_wave__icon_common_hand.svg"
+
+[[asset]]
+action   = "emote_whistle"
+label    = "WHISTLE"
+category = "Emotes"
+icon     = "imgs/fallback/emote_whistle"
+glyph    = "2-player/emote_whistle__icon_common_favourite.svg"
+
+# --- seat_general --------------------------------------------------------------------------
+
+[[asset]]
+action          = "v_eject"
+label           = "EJECT"
+category        = "Seat"
+icon            = "imgs/fallback/v_eject"
+glyph           = "4-seat/v_eject__marker_icon_escape_pod.svg"
+hold_to_confirm = true
+danger          = true
+
+[[asset]]
+action          = "v_emergency_exit"
+label           = "EXT SEAT"
+category        = "Seat"
+icon            = "imgs/fallback/v_emergency_exit"
+glyph           = "4-seat/v_emergency_exit__marker_icon_area_entrance_exit.svg"
+hold_to_confirm = true
+
+[[asset]]
+action   = "v_enter_remote_turret_1"
+label    = "TURRET 1"
+category = "Seat"
+icon     = "imgs/fallback/v_enter_remote_turret_1"
+glyph    = "4-seat/v_enter_remote_turret__icon_common_turret.svg"
+
+[[asset]]
+action   = "v_enter_remote_turret_2"
+label    = "TURRET 2"
+category = "Seat"
+icon     = "imgs/fallback/v_enter_remote_turret_2"
+glyph    = "4-seat/v_enter_remote_turret__icon_common_turret.svg"
+
+[[asset]]
+action   = "v_enter_remote_turret_3"
+label    = "TURRET 3"
+category = "Seat"
+icon     = "imgs/fallback/v_enter_remote_turret_3"
+glyph    = "4-seat/v_enter_remote_turret__icon_common_turret.svg"
+
+[[asset]]
+action   = "v_light_amplification_off"
+label    = "LAMP OFF"
+category = "Seat"
+icon     = "imgs/fallback/v_light_amplification_off"
+glyph    = "4-seat/v_light_amplification__icon_eye.svg"
+
+[[asset]]
+action   = "v_light_amplification_on"
+label    = "LAMP ON"
+category = "Seat"
+icon     = "imgs/fallback/v_light_amplification_on"
+glyph    = "4-seat/v_light_amplification__icon_eye.svg"
+
+[[asset]]
+action   = "v_light_amplification_toggle"
+label    = "LAMP"
+category = "Seat"
+icon     = "imgs/fallback/v_light_amplification_toggle"
+glyph    = "4-seat/v_light_amplification__icon_eye.svg"
+
+[[asset]]
+action   = "v_operator_mode_cycle_back"
+label    = "OPS PREV"
+category = "Modes"
+icon     = "imgs/fallback/v_operator_mode_cycle_back"
+glyph    = "5-modes/v_operator_mode_cycle_back__arrow_encased_carat_left.svg"
+
+[[asset]]
+action   = "v_operator_mode_cycle_forward"
+label    = "OPS NEXT"
+category = "Modes"
+icon     = "imgs/fallback/v_operator_mode_cycle_forward"
+glyph    = "5-modes/v_operator_mode_cycle_forward__arrow_encased_carat_right.svg"
+
+[[asset]]
+action   = "v_set_flight_mode"
+label    = "FLIGHT"
+category = "Modes"
+icon     = "imgs/fallback/v_set_flight_mode"
+glyph    = "5-modes/v_set_flight_mode__flight.svg"
+
+[[asset]]
+action   = "v_set_guns_mode"
+label    = "GUNS"
+category = "Modes"
+icon     = "imgs/fallback/v_set_guns_mode"
+glyph    = "5-modes/v_set_guns_mode__guns.svg"
+
+[[asset]]
+action   = "v_set_mining_mode"
+label    = "MINING"
+category = "Modes"
+icon     = "imgs/fallback/v_set_mining_mode"
+glyph    = "5-modes/v_set_mining_mode__mining.svg"
+
+[[asset]]
+action   = "v_set_quantum_mode"
+label    = "QUANTUM"
+category = "Modes"
+icon     = "imgs/fallback/v_set_quantum_mode"
+glyph    = "5-modes/v_set_quantum_mode__quantum_travel.svg"
+
+[[asset]]
+action   = "v_set_refuel_mode"
+label    = "REFUEL"
+category = "Modes"
+icon     = "imgs/fallback/v_set_refuel_mode"
+glyph    = "5-modes/v_set_refuel_mode__icon_common_fuel_hydrogen.svg"
+
+[[asset]]
+action   = "v_set_salvage_mode"
+label    = "SALVAGE"
+category = "Modes"
+icon     = "imgs/fallback/v_set_salvage_mode"
+glyph    = "5-modes/v_set_salvage_mode__salvage.svg"
+
+[[asset]]
+action   = "v_set_scan_mode"
+label    = "SCANNING"
+category = "Modes"
+icon     = "imgs/fallback/v_set_scan_mode"
+glyph    = "5-modes/v_set_scan_mode__scanning.svg"
+
+# --- spaceship_general ---------------------------------------------------------------------
+
+# --- spaceship_docking ---------------------------------------------------------------------
+
+[[asset]]
+action   = "v_toggle_docking_request"
+label    = "DOCKING"
+category = "Ship"
+icon     = "imgs/fallback/v_toggle_docking_request"
+glyph    = "3-ship/v_toggle_docking_request__icon_common_mode_scm_doc.svg"
+
+[[asset]]
+action   = "v_toggle_qdrive_engagement"
+label    = "QT DRIVE"
+category = "Ship"
+icon     = "imgs/fallback/v_toggle_qdrive_engagement"
+glyph    = "8-other/quantum_drive__Engineering_Icon_ItemQuantumDrive.svg"
+
+[[asset]]
+action   = "v_close_all_doors"
+label    = "SHUT DRS"
+category = "Ship"
+icon     = "imgs/fallback/v_close_all_doors"
+glyph    = "3-ship/v_close_all_doors__icon_common_door_closed_new.svg"
+
+[[asset]]
+action   = "v_flightready"
+label    = "FLT RDY"
+category = "Ship"
+icon     = "imgs/fallback/v_flightready"
+glyph    = "3-ship/v_flightready__icon_common_spaceWorthy.svg"
+
+[[asset]]
+action   = "v_lock_all_doors"
+label    = "LOCK DRS"
+category = "Ship"
+icon     = "imgs/fallback/v_lock_all_doors"
+glyph    = "3-ship/v_lock_all_doors__icon_common_door_locked.svg"
+
+[[asset]]
+action   = "v_lock_all_ports"
+label    = "LOCK PRT"
+category = "Ship"
+icon     = "imgs/fallback/v_lock_all_ports"
+glyph    = "3-ship/v_lock_all_ports__icon_common_lock_action.svg"
+
+[[asset]]
+action   = "v_open_all_doors"
+label    = "OPEN DRS"
+category = "Ship"
+icon     = "imgs/fallback/v_open_all_doors"
+glyph    = "3-ship/v_open_all_doors__icon_common_door_open_new.svg"
+
+[[asset]]
+action          = "v_self_destruct"
+label           = "DESTRUCT"
+category        = "Ship"
+icon            = "imgs/fallback/v_self_destruct"
+glyph           = "3-ship/v_self_destruct__icon_common_skull_death.svg"
+hold_to_confirm = true
+danger          = true
+
+[[asset]]
+action   = "v_toggle_all_doorlocks"
+label    = "DR LOCKS"
+category = "Ship"
+icon     = "imgs/fallback/v_toggle_all_doorlocks"
+glyph    = "3-ship/v_toggle_all_doorlocks__icon_common_solid_critical_locked.svg"
+
+[[asset]]
+action   = "v_toggle_all_doors"
+label    = "DOORS"
+category = "Ship"
+icon     = "imgs/fallback/v_toggle_all_doors"
+glyph    = "3-ship/v_toggle_all_doors__icon_common_Doors.svg"
+
+[[asset]]
+action   = "v_toggle_all_portlocks"
+label    = "PRT LOCK"
+category = "Ship"
+icon     = "imgs/fallback/v_toggle_all_portlocks"
+glyph    = "3-ship/v_toggle_all_portlocks__icon_common_solid_positive_unlocked.svg"
+
+[[asset]]
+action   = "v_unlock_all_doors"
+label    = "UNLK DRS"
+category = "Ship"
+icon     = "imgs/fallback/v_unlock_all_doors"
+glyph    = "3-ship/v_unlock_all_doors__icon_common_door_unlocked.svg"
+
+[[asset]]
+action   = "v_unlock_all_ports"
+label    = "UNLK PRT"
+category = "Ship"
+icon     = "imgs/fallback/v_unlock_all_ports"
+glyph    = "3-ship/v_unlock_all_ports__icon_common_unlock_action.svg"
+
+# --- spaceship_movement --------------------------------------------------------------------
+
+[[asset]]
+action   = "v_atc_request"
+label    = "ATC"
+category = "Flight"
+icon     = "imgs/fallback/v_atc_request"
+glyph    = "6-flight/v_atc_request__H_HUD_MessageBubble_Icon_ATC.svg"
+
+[[asset]]
+action   = "v_atc_loading_area_request"
+label    = "ATC CRGO"
+category = "Flight"
+icon     = "imgs/fallback/v_atc_loading_area_request"
+glyph    = "6-flight/v_atc_loading_area_request__derived_atc_cargo.svg"
+
+[[asset]]
+action   = "v_toggle_landing_system"
+label    = "GEAR"
+category = "Flight"
+icon     = "imgs/fallback/v_toggle_landing_system"
+glyph    = "6-flight/v_toggle_landing_system__icon_common_landing_gear.svg"
+
+[[asset]]
+action   = "v_deploy_landing_system"
+label    = "GEAR DN"
+category = "Flight"
+icon     = "imgs/fallback/v_deploy_landing_system"
+glyph    = "6-flight/v_deploy_landing_system__icon_common_landing_gear_down.svg"
+
+[[asset]]
+action   = "v_retract_landing_system"
+label    = "GEAR UP"
+category = "Flight"
+icon     = "imgs/fallback/v_retract_landing_system"
+glyph    = "6-flight/v_toggle_landing_system__icon_common_landing_gear.svg"
+
+[[asset]]
+action   = "v_flight_advanced_hud_off"
+label    = "HUD OFF"
+category = "Flight"
+icon     = "imgs/fallback/v_flight_advanced_hud_off"
+
+[[asset]]
+action   = "v_flight_advanced_hud_on"
+label    = "HUD ON"
+category = "Flight"
+icon     = "imgs/fallback/v_flight_advanced_hud_on"
+
+[[asset]]
+action   = "v_flight_advanced_hud_toggle"
+label    = "ADV HUD"
+category = "Flight"
+icon     = "imgs/fallback/v_flight_advanced_hud_toggle"
+glyph    = "6-flight/v_flight_advanced_hud_toggle__icon_hullscraping_brackets.svg"
+
+[[asset]]
+action   = "v_ifcs_toggle_gforce_safety"
+label    = "G-SAFE"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_toggle_gforce_safety"
+glyph    = "6-flight/v_ifcs_toggle_gforce_safety__icon_common_gforce_limiter.svg"
+
+[[asset]]
+action   = "v_ifcs_gsafe_on"
+label    = "G-SF ON"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_gsafe_on"
+glyph    = "6-flight/v_ifcs_toggle_gforce_safety__icon_common_gforce_limiter.svg"
+
+[[asset]]
+action   = "v_ifcs_gsafe_off"
+label    = "G-SF OFF"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_gsafe_off"
+glyph    = "6-flight/v_ifcs_toggle_gforce_safety__icon_common_gforce_limiter.svg"
+
+[[asset]]
+action   = "v_ifcs_proximity_assist_off"
+label    = "PROX OFF"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_proximity_assist_off"
+glyph    = "6-flight/v_ifcs_proximity_assist_toggle__icon_common_proximity_assist.svg"
+
+[[asset]]
+action   = "v_ifcs_proximity_assist_on"
+label    = "PROX ON"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_proximity_assist_on"
+glyph    = "6-flight/v_ifcs_proximity_assist_toggle__icon_common_proximity_assist.svg"
+
+[[asset]]
+action   = "v_ifcs_proximity_assist_toggle"
+label    = "PROX"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_proximity_assist_toggle"
+glyph    = "6-flight/v_ifcs_proximity_assist_toggle__icon_common_proximity_assist.svg"
+
+[[asset]]
+action   = "v_ifcs_reset_gmeter_max"
+label    = "G RESET"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_reset_gmeter_max"
+glyph    = "6-flight/v_ifcs_reset_gmeter_max__icon_common_reset.svg"
+
+[[asset]]
+action   = "v_ifcs_toggle_esp"
+label    = "ESP"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_toggle_esp"
+glyph    = "6-flight/v_ifcs_toggle_esp__icon_common_ESP.svg"
+
+[[asset]]
+action   = "v_ifcs_vector_decoupling_off"
+label    = "COUPLED"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_vector_decoupling_off"
+
+[[asset]]
+action   = "v_ifcs_vector_decoupling_on"
+label    = "DECPL ON"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_vector_decoupling_on"
+
+[[asset]]
+action   = "v_ifcs_vector_decoupling_toggle"
+label    = "DECOUPLE"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_vector_decoupling_toggle"
+glyph    = "6-flight/v_ifcs_vector_decoupling_toggle__icon_common_gimbal_mode.svg"
+
+[[asset]]
+action   = "v_master_mode_cycle"
+label    = "MODE"
+category = "Flight"
+icon     = "imgs/fallback/v_master_mode_cycle"
+
+[[asset]]
+action   = "v_master_mode_set_nav"
+label    = "NAV"
+category = "Flight"
+icon     = "imgs/fallback/v_master_mode_set_nav"
+glyph    = "6-flight/v_master_mode_set_nav__icon_common_mode_qn.svg"
+
+[[asset]]
+action   = "v_master_mode_set_scm"
+label    = "SCM"
+category = "Flight"
+icon     = "imgs/fallback/v_master_mode_set_scm"
+glyph    = "6-flight/v_master_mode_set_scm__icon_common_mode_scm.svg"
+
+[[asset]]
+action   = "v_transform_cycle"
+label    = "XFORM"
+category = "Flight"
+icon     = "imgs/fallback/v_transform_cycle"
+glyph    = "6-flight/v_transform_cycle__icon_common_move.svg"
+
+[[asset]]
+action   = "v_transform_deploy"
+label    = "XFRM OUT"
+category = "Flight"
+icon     = "imgs/fallback/v_transform_deploy"
+glyph    = "6-flight/v_transform_deploy__icon_common_move.svg"
+
+[[asset]]
+action   = "v_transform_retract"
+label    = "XFRM IN"
+category = "Flight"
+icon     = "imgs/fallback/v_transform_retract"
+
+[[asset]]
+action   = "v_vtol_off"
+label    = "VTOL OFF"
+category = "Flight"
+icon     = "imgs/fallback/v_vtol_off"
+glyph    = "6-flight/v_vtol_toggle__icon_common_VTOL.svg"
+
+[[asset]]
+action   = "v_vtol_on"
+label    = "VTOL ON"
+category = "Flight"
+icon     = "imgs/fallback/v_vtol_on"
+glyph    = "6-flight/v_vtol_toggle__icon_common_VTOL.svg"
+
+[[asset]]
+action   = "v_vtol_toggle"
+label    = "VTOL"
+category = "Flight"
+icon     = "imgs/fallback/v_vtol_toggle"
+glyph    = "6-flight/v_vtol_toggle__icon_common_VTOL.svg"
+
+# --- spaceship_power -----------------------------------------------------------------------
+
+[[asset]]
+action   = "v_power_set_off"
+label    = "PWR OFF"
+category = "Power"
+icon     = "imgs/fallback/v_power_set_off"
+glyph    = "7-power/v_power_toggle__icon_common_power_status.svg"
+
+[[asset]]
+action   = "v_power_set_on"
+label    = "PWR ON"
+category = "Power"
+icon     = "imgs/fallback/v_power_set_on"
+glyph    = "7-power/v_power_toggle__icon_common_power_status.svg"
+
+[[asset]]
+action   = "v_power_set_shields_off"
+label    = "SHLD OFF"
+category = "Power"
+icon     = "imgs/fallback/v_power_set_shields_off"
+glyph    = "7-power/v_power_toggle_shields__MFD-Icon-Shield.svg"
+
+[[asset]]
+action   = "v_power_set_shields_on"
+label    = "SHLD ON"
+category = "Power"
+icon     = "imgs/fallback/v_power_set_shields_on"
+glyph    = "7-power/v_power_toggle_shields__MFD-Icon-Shield.svg"
+
+[[asset]]
+action   = "v_power_set_thrusters_off"
+label    = "THRSTOFF"
+category = "Power"
+icon     = "imgs/fallback/v_power_set_thrusters_off"
+glyph    = "7-power/v_power_toggle_thrusters__MFD-Icon-Thrust.svg"
+
+[[asset]]
+action   = "v_power_set_thrusters_on"
+label    = "THRST ON"
+category = "Power"
+icon     = "imgs/fallback/v_power_set_thrusters_on"
+glyph    = "7-power/v_power_toggle_thrusters__MFD-Icon-Thrust.svg"
+
+[[asset]]
+action   = "v_power_set_weapons_off"
+label    = "WPN OFF"
+category = "Power"
+icon     = "imgs/fallback/v_power_set_weapons_off"
+glyph    = "7-power/v_power_toggle_weapons__MFD-Icon-Weapons.svg"
+
+[[asset]]
+action   = "v_power_set_weapons_on"
+label    = "WPN ON"
+category = "Power"
+icon     = "imgs/fallback/v_power_set_weapons_on"
+glyph    = "7-power/v_power_toggle_weapons__MFD-Icon-Weapons.svg"
+
+[[asset]]
+action   = "v_power_toggle"
+label    = "POWER"
+category = "Power"
+icon     = "imgs/fallback/v_power_toggle"
+glyph    = "7-power/v_power_toggle__icon_common_power_status.svg"
+
+[[asset]]
+action   = "v_power_toggle_shields"
+label    = "SHIELDS"
+category = "Power"
+icon     = "imgs/fallback/v_power_toggle_shields"
+glyph    = "7-power/v_power_toggle_shields__MFD-Icon-Shield.svg"
+
+[[asset]]
+action   = "v_power_toggle_thrusters"
+label    = "THRUST"
+category = "Power"
+icon     = "imgs/fallback/v_power_toggle_thrusters"
+glyph    = "7-power/v_power_toggle_thrusters__MFD-Icon-Thrust.svg"
+
+[[asset]]
+action   = "v_power_toggle_weapons"
+label    = "WEAPONS"
+category = "Power"
+icon     = "imgs/fallback/v_power_toggle_weapons"
+glyph    = "7-power/v_power_toggle_weapons__MFD-Icon-Weapons.svg"
+
+# --- spaceship_radar / spaceship_target_hailing --------------------------------------------
+
+[[asset]]
+action   = "v_invoke_ping"
+label    = "PING"
+category = "Ship"
+icon     = "imgs/fallback/v_invoke_ping"
+glyph    = "3-ship/v_invoke_ping__icon_common_radar.svg"
+
+[[asset]]
+action   = "v_target_hail"
+label    = "HAIL"
+category = "Ship"
+icon     = "imgs/fallback/v_target_hail"
+glyph    = "3-ship/v_target_hail__icon_common_comms_audio_call.svg"
+
+# --- spaceship_movement (IFCS) -----------------------------------------------------------
+
+[[asset]]
+action   = "v_ifcs_command_toggle"
+label    = "CMD"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_command_toggle"
+glyph    = "6-flight/v_ifcs_command_toggle__icon_common_vehicle_wheel_control.svg"
+
+[[asset]]
+action   = "v_ifcs_command_on"
+label    = "CMD ON"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_command_on"
+
+[[asset]]
+action   = "v_ifcs_command_off"
+label    = "CMD OFF"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_command_off"
+
+[[asset]]
+action   = "v_ifcs_core_toggle"
+label    = "IFCS"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_core_toggle"
+glyph    = "6-flight/v_ifcs_core_toggle__icon_common_CPU.svg"
+
+[[asset]]
+action   = "v_ifcs_core_on"
+label    = "IFCS ON"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_core_on"
+
+[[asset]]
+action   = "v_ifcs_core_off"
+label    = "IFCS OFF"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_core_off"
+
+[[asset]]
+action   = "v_ifcs_gravity_compensation_toggle"
+label    = "GRAVCOMP"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_gravity_compensation_toggle"
+glyph    = "6-flight/v_ifcs_gravity_compensation_toggle__icon_common_gravity.svg"
+
+[[asset]]
+action   = "v_ifcs_gravity_compensation_on"
+label    = "GRV ON"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_gravity_compensation_on"
+
+[[asset]]
+action   = "v_ifcs_gravity_compensation_off"
+label    = "GRV OFF"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_gravity_compensation_off"
+
+[[asset]]
+action   = "v_ifcs_speed_limiter_toggle"
+label    = "SPD LIM"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_speed_limiter_toggle"
+glyph    = "6-flight/v_ifcs_speed_limiter_toggle__icon_common_velocity_limiter.svg"
+
+[[asset]]
+action   = "v_ifcs_speed_limiter_on"
+label    = "LIM ON"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_speed_limiter_on"
+
+[[asset]]
+action   = "v_ifcs_speed_limiter_off"
+label    = "LIM OFF"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_speed_limiter_off"
+
+[[asset]]
+action   = "v_ifcs_speed_limiter_up"
+label    = "LIM UP"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_speed_limiter_up"
+glyph    = "6-flight/v_ifcs_speed_limiter_up__icon_common_move_up.svg"
+
+[[asset]]
+action   = "v_ifcs_speed_limiter_down"
+label    = "LIM DN"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_speed_limiter_down"
+glyph    = "6-flight/v_ifcs_speed_limiter_down__icon_common_move_down.svg"
+
+[[asset]]
+action   = "v_ifcs_stability_toggle"
+label    = "STAB"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_stability_toggle"
+glyph    = "6-flight/v_ifcs_stability_toggle__icon_common_rotation_lock.svg"
+
+[[asset]]
+action   = "v_ifcs_stability_on"
+label    = "STAB ON"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_stability_on"
+
+[[asset]]
+action   = "v_ifcs_stability_off"
+label    = "STAB OFF"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_stability_off"
+
+[[asset]]
+action   = "v_ifcs_wind_compensation_toggle"
+label    = "WINDCOMP"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_wind_compensation_toggle"
+glyph    = "6-flight/v_ifcs_wind_compensation_toggle__icon_common_signal_strength.svg"
+
+[[asset]]
+action   = "v_ifcs_wind_compensation_on"
+label    = "WIND ON"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_wind_compensation_on"
+
+[[asset]]
+action   = "v_ifcs_wind_compensation_off"
+label    = "WIND OFF"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_wind_compensation_off"
+
+# --- spaceship_weapons -------------------------------------------------------------------
+
+[[asset]]
+action   = "v_weapon_gimbals_state_toggle"
+label    = "GIMBAL"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_gimbals_state_toggle"
+glyph    = "10-weapons/v_weapon_gimbals_state_toggle__icon_common_gimbal_mode.svg"
+
+[[asset]]
+action   = "v_weapon_gimbals_state_set_locked"
+label    = "GMB LOCK"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_gimbals_state_set_locked"
+
+[[asset]]
+action   = "v_weapon_gimbals_state_set_unlocked"
+label    = "GMB FREE"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_gimbals_state_set_unlocked"
+
+[[asset]]
+action   = "v_weapon_pip_combination_type_toggle"
+label    = "PIP MODE"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_combination_type_toggle"
+glyph    = "10-weapons/v_weapon_pip_combination_type_toggle__icon_hullscraping_converging_endpoint.svg"
+
+[[asset]]
+action   = "v_weapon_pip_combination_type_set_combined_weapon_group"
+label    = "PIP GRP"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_combination_type_set_combined_weapon_group"
+
+[[asset]]
+action   = "v_weapon_pip_combination_type_set_single"
+label    = "PIP ONE"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_combination_type_set_single"
+
+[[asset]]
+action   = "v_weapon_pip_fade_toggle"
+label    = "PIP FADE"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_fade_toggle"
+glyph    = "10-weapons/v_weapon_pip_fade_toggle__icon_common_light_low.svg"
+
+[[asset]]
+action   = "v_weapon_pip_fade_on"
+label    = "FADE ON"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_fade_on"
+
+[[asset]]
+action   = "v_weapon_pip_fade_off"
+label    = "FADE OFF"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_fade_off"
+
+[[asset]]
+action   = "v_weapon_pip_prec_line_toggle"
+label    = "PREC LN"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_prec_line_toggle"
+glyph    = "10-weapons/v_weapon_pip_prec_line_toggle__icon_hullscraping_converging_beam.svg"
+
+[[asset]]
+action   = "v_weapon_pip_prec_line_on"
+label    = "PREC ON"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_prec_line_on"
+
+[[asset]]
+action   = "v_weapon_pip_prec_line_off"
+label    = "PREC OFF"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_prec_line_off"
+
+[[asset]]
+action   = "v_weapon_pip_toggle_lead_lag"
+label    = "LEAD/LAG"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_toggle_lead_lag"
+glyph    = "10-weapons/v_weapon_pip_toggle_lead_lag__icon_common_less_and_greater_or_equal.svg"
+
+[[asset]]
+action   = "v_weapon_pip_set_lead"
+label    = "PIP LEAD"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_set_lead"
+
+[[asset]]
+action   = "v_weapon_pip_set_lag"
+label    = "PIP LAG"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_pip_set_lag"
+
+[[asset]]
+action   = "v_weapon_staggered_fire_toggle"
+label    = "STAGGER"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_staggered_fire_toggle"
+glyph    = "10-weapons/v_weapon_staggered_fire_toggle__icon_weapon_firemode_rapid.svg"
+
+[[asset]]
+action   = "v_weapon_staggered_fire_on"
+label    = "STGR ON"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_staggered_fire_on"
+
+[[asset]]
+action   = "v_weapon_staggered_fire_off"
+label    = "STGR OFF"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_staggered_fire_off"
+
+[[asset]]
+action   = "v_weapon_ui_scale_toggle"
+label    = "MAGNIFY"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_ui_scale_toggle"
+glyph    = "10-weapons/v_weapon_ui_scale_toggle__icon_common_zoom_in.svg"
+
+[[asset]]
+action   = "v_weapon_ui_scale_on"
+label    = "MAG ON"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_ui_scale_on"
+
+[[asset]]
+action   = "v_weapon_ui_scale_off"
+label    = "MAG OFF"
+category = "Weapons"
+icon     = "imgs/fallback/v_weapon_ui_scale_off"
+
+# --- spaceship_mining --------------------------------------------------------------------
+
+[[asset]]
+action   = "v_toggle_mining_laser_type"
+label    = "FRAC/EXT"
+category = "Mining"
+icon     = "imgs/fallback/v_toggle_mining_laser_type"
+glyph    = "5-modes/v_toggle_mining_laser_type__icon_common_mining_laser_power.svg"
+
+[[asset]]
+action   = "v_mining_use_consumable1"
+label    = "MODULE 1"
+category = "Mining"
+icon     = "imgs/fallback/v_mining_use_consumable1"
+glyph    = "5-modes/v_mining_use_consumable1__icon_common_full_canister.svg"
+
+[[asset]]
+action   = "v_mining_use_consumable2"
+label    = "MODULE 2"
+category = "Mining"
+icon     = "imgs/fallback/v_mining_use_consumable2"
+glyph    = "5-modes/v_mining_use_consumable2__icon_common_full_canister.svg"
+
+[[asset]]
+action   = "v_mining_use_consumable3"
+label    = "MODULE 3"
+category = "Mining"
+icon     = "imgs/fallback/v_mining_use_consumable3"
+glyph    = "5-modes/v_mining_use_consumable3__icon_common_full_canister.svg"
+
+[[asset]]
+action   = "v_mining_use_permanent_modifier"
+label    = "PERM MOD"
+category = "Mining"
+icon     = "imgs/fallback/v_mining_use_permanent_modifier"
+glyph    = "5-modes/v_mining_use_permanent_modifier__icon_common_customize.svg"
+
+[[asset]]
+action   = "v_jettison_volatile_cargo"
+label    = "JETTISON"
+category = "Mining"
+icon     = "imgs/fallback/v_jettison_volatile_cargo"
+glyph    = "5-modes/v_jettison_volatile_cargo__icon_common_3D_cargo_boxes.svg"
+hold_to_confirm = true
+
+# --- spaceship_salvage -------------------------------------------------------------------
+
+[[asset]]
+action   = "v_salvage_toggle_gimbal_mode"
+label    = "SLV GMBL"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_toggle_gimbal_mode"
+glyph    = "5-modes/v_salvage_toggle_gimbal_mode__icon_common_gimbal_mode.svg"
+
+[[asset]]
+action   = "v_salvage_reset_gimbal"
+label    = "GMB RST"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_reset_gimbal"
+glyph    = "5-modes/v_salvage_reset_gimbal__icon_common_reset.svg"
+
+[[asset]]
+action   = "v_salvage_increase_beam_spacing"
+label    = "SPACE +"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_increase_beam_spacing"
+glyph    = "5-modes/v_salvage_increase_beam_spacing__icon_hullscraping_converging_horizontal.svg"
+
+[[asset]]
+action   = "v_salvage_decrease_beam_spacing"
+label    = "SPACE -"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_decrease_beam_spacing"
+glyph    = "5-modes/v_salvage_decrease_beam_spacing__icon_hullscraping_converging_horizontal.svg"
+
+[[asset]]
+action   = "v_salvage_toggle_beam_spacing_axis"
+label    = "AXIS"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_toggle_beam_spacing_axis"
+glyph    = "5-modes/v_salvage_toggle_beam_spacing_axis__icon_common_sort.svg"
+
+[[asset]]
+action   = "v_salvage_focus_all_heads"
+label    = "FOC ALL"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_focus_all_heads"
+
+[[asset]]
+action   = "v_salvage_focus_left"
+label    = "FOC L"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_focus_left"
+
+[[asset]]
+action   = "v_salvage_focus_right"
+label    = "FOC R"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_focus_right"
+
+[[asset]]
+action   = "v_salvage_focus_fracture"
+label    = "SLV FRAC"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_focus_fracture"
+
+[[asset]]
+action   = "v_salvage_focus_disintegrate"
+label    = "SLV DIS"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_focus_disintegrate"
+
+[[asset]]
+action   = "v_salvage_cycle_modifiers_focused"
+label    = "MOD FOC"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_cycle_modifiers_focused"
+
+[[asset]]
+action   = "v_salvage_cycle_modifiers_left"
+label    = "MOD L"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_cycle_modifiers_left"
+glyph    = "5-modes/v_salvage_cycle_modifiers_left__icon_common_reset.svg"
+
+[[asset]]
+action   = "v_salvage_cycle_modifiers_right"
+label    = "MOD R"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_cycle_modifiers_right"
+glyph    = "5-modes/v_salvage_cycle_modifiers_right__icon_common_reset.svg"
+
+[[asset]]
+action   = "v_salvage_cycle_modifiers_structural"
+label    = "MOD STR"
+category = "Salvage"
+icon     = "imgs/fallback/v_salvage_cycle_modifiers_structural"
+glyph    = "5-modes/v_salvage_cycle_modifiers_structural__icon_common_reset.svg"
+
+[[asset]]
+action   = "tractor_beam_vehicle_increase_distance"
+label    = "TRCT OUT"
+category = "Salvage"
+icon     = "imgs/fallback/tractor_beam_vehicle_increase_distance"
+glyph    = "5-modes/tractor_beam_vehicle_increase_distance__icon_common_tractor_push.svg"
+
+[[asset]]
+action   = "tractor_beam_vehicle_decrease_distance"
+label    = "TRCT IN"
+category = "Salvage"
+icon     = "imgs/fallback/tractor_beam_vehicle_decrease_distance"
+glyph    = "5-modes/tractor_beam_vehicle_decrease_distance__icon_common_tractor_pull.svg"
+
+# --- spaceship_scanning ------------------------------------------------------------------
+
+[[asset]]
+action   = "v_scanning_trigger_scan"
+label    = "SCAN"
+category = "Scanning"
+icon     = "imgs/fallback/v_scanning_trigger_scan"
+glyph    = "5-modes/v_scanning_trigger_scan__icon_common_mfd_scanning.svg"
+
+[[asset]]
+action   = "v_inc_scan_focus_level"
+label    = "FOCUS +"
+category = "Scanning"
+icon     = "imgs/fallback/v_inc_scan_focus_level"
+glyph    = "5-modes/v_inc_scan_focus_level__icon_mining_focus.svg"
+
+[[asset]]
+action   = "v_dec_scan_focus_level"
+label    = "FOCUS -"
+category = "Scanning"
+icon     = "imgs/fallback/v_dec_scan_focus_level"
+glyph    = "5-modes/v_dec_scan_focus_level__icon_mining_focus.svg"
+
+# --- Throttle, equipment, voice, head tracking and horn --------------------------------------------------------
+
+[[asset]]
+action   = "v_ifcs_throttle_swap_mode"
+label    = "SWAP THR"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_throttle_swap_mode"
+glyph    = "6-flight/v_ifcs_throttle_swap_mode__VelocityCruiseIcon.svg"
+
+[[asset]]
+action   = "v_ifcs_throttle_set_sticky"
+label    = "STICKY"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_throttle_set_sticky"
+
+[[asset]]
+action   = "v_ifcs_throttle_set_normal"
+label    = "NORMAL"
+category = "Flight"
+icon     = "imgs/fallback/v_ifcs_throttle_set_normal"
+
+[[asset]]
+action   = "toggleEquipHelmet"
+label    = "HELMET"
+category = "Player"
+icon     = "imgs/fallback/toggleEquipHelmet"
+glyph    = "2-player/toggleEquipHelmet__icon_common_helmet.svg"
+
+[[asset]]
+action   = "pc_pit_inventory"
+label    = "INVENTRY"
+category = "Player"
+icon     = "imgs/fallback/pc_pit_inventory"
+glyph    = "2-player/pc_pit_inventory__icon_common_backpack_small.svg"
+
+[[asset]]
+action   = "foip_cyclechannel"
+label    = "CHANNEL"
+category = "Player"
+icon     = "imgs/fallback/foip_cyclechannel"
+glyph    = "2-player/foip_cyclechannel__icon-ship-comms-shortcut.svg"
+
+[[asset]]
+action   = "foip_pushtotalk"
+label    = "PTT"
+category = "Player"
+icon     = "imgs/fallback/foip_pushtotalk"
+glyph    = "2-player/foip_pushtotalk__icon_common_comms_audio.svg"
+
+[[asset]]
+action   = "foip_pushtotalk_proximity"
+label    = "PTT PROX"
+category = "Player"
+icon     = "imgs/fallback/foip_pushtotalk_proximity"
+glyph    = "2-player/foip_pushtotalk_proximity__icon_common_player_location.svg"
+
+[[asset]]
+action   = "foip_viewownplayer"
+label    = "SELF CAM"
+category = "Player"
+icon     = "imgs/fallback/foip_viewownplayer"
+glyph    = "2-player/foip_viewownplayer__icon_eye.svg"
+
+[[asset]]
+action   = "headtrack_enabled"
+label    = "HEADTRK"
+category = "Player"
+icon     = "imgs/fallback/headtrack_enabled"
+glyph    = "2-player/headtrack_enabled__icon_common_user_alt.svg"
+
+[[asset]]
+action   = "headtrack_recenter_device"
+label    = "HT RECTR"
+category = "Player"
+icon     = "imgs/fallback/headtrack_recenter_device"
+glyph    = "2-player/headtrack_recenter_device__icon_common_frame_player.svg"
+
+[[asset]]
+action   = "hmd_recenter"
+label    = "VR RECTR"
+category = "Player"
+icon     = "imgs/fallback/hmd_recenter"
+glyph    = "2-player/hmd_recenter__icon_common_starmap_target_lock.svg"
+
+[[asset]]
+action   = "hmd_theater_mode_toggle"
+label    = "THEATER"
+category = "Player"
+icon     = "imgs/fallback/hmd_theater_mode_toggle"
+glyph    = "2-player/hmd_theater_mode_toggle__icon_common_comms_video_call.svg"
+
+[[asset]]
+action   = "hmd_toggle"
+label    = "VR ON"
+category = "Player"
+icon     = "imgs/fallback/hmd_toggle"
+glyph    = "2-player/hmd_toggle__icon_common_cross_section.svg"

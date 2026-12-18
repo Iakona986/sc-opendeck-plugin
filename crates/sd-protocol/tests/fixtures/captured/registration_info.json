@@ -1,0 +1,32 @@
+{
+  "application": {
+    "font": "Segoe UI",
+    "language": "en",
+    "platform": "windows",
+    "platformVersion": "10.0.26200",
+    "version": "7.0.3.22071"
+  },
+  "colors": {
+    "buttonMouseOverBackgroundColor": "#464646FF",
+    "buttonPressedBackgroundColor": "#303030FF",
+    "buttonPressedBorderColor": "#646464FF",
+    "buttonPressedTextColor": "#969696FF",
+    "highlightColor": "#0078FFFF"
+  },
+  "devicePixelRatio": 1,
+  "devices": [
+    {
+      "id": "3d9ce4375d551ebd0630ab716161f1f2",
+      "name": "Stream Deck +",
+      "size": {
+        "columns": 4,
+        "rows": 2
+      },
+      "type": 7
+    }
+  ],
+  "plugin": {
+    "uuid": "com.cig.spike",
+    "version": "1.0.0.0"
+  }
+}

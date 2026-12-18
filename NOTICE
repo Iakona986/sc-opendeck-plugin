@@ -1,0 +1,35 @@
+SC OpenDeck (sc-opendeck-plugin)
+Unofficial Linux / OpenDeck fork derived from cig-oss/sc-stardeck-plugin
+
+This project is unofficial and independent. It is neither endorsed nor supported by
+Roberts Space Industries or Cloud Imperium Games.
+
+This product includes software originally developed by Cloud Imperium Games
+(Copyright Cloud Imperium Games).
+The Star Citizen Developer Terms and Licence in LICENSE covers this product and
+applies to all recipients directly from RSI. See CHANGES.md for a list of
+modifications made in this fork.
+
+Removed Cloud Imperium Games artwork and proprietary assets:
+To comply with Section 3 of LICENSE and TRADEMARKS.md, this repository does NOT
+include any Cloud Imperium Games artwork, logos, action icons, or proprietary fonts:
+- tools/sc-icons/ (Star Citizen UI icons and ship makers' logos) — removed
+- tools/brand/stardeck_emblem.svg and upstream imgs/ brand art — removed
+- crates/sc-streamdeck/assets/fonts/CIGGEOCON.otf — removed
+- crates/sc-streamdeck/assets/fonts/AudimatMono-{Regular,Bold}.ttf — removed (unconfirmed license)
+- crates/sc-streamdeck/tests/golden/ (renders containing CIG art) — removed
+
+End users may supply official icons obtained directly from Cloud Imperium Games'
+official release for personal local use; those icons are not distributed in this
+repository.
+
+Original geometric placeholder brand art in tools/brand/emblem.svg is provided
+for this fork and contains no Cloud Imperium Games artwork or trademarks.
+
+Third-party fonts in crates/sc-streamdeck/assets/fonts/:
+- Aldrich, Electrolize, Orbitron, Saira Condensed and VT323, licensed under the
+  SIL Open Font License 1.1. See OFL.txt in that folder.
+
+The plugin binary contains third-party Rust crates. THIRD_PARTY_LICENSES.md lists
+every bundled dependency and its license. THIRD_PARTY_NOTICES.txt contains their
+full license and notice texts.

@@ -1,0 +1,23 @@
+[package]
+name = "sc-telemetry-proto"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license-file.workspace = true
+repository.workspace = true
+description = "Generated Rust types and gRPC client for the Star Citizen game telemetry service (sc.game.telemetry.v1). Contains the .proto schemas."
+
+[features]
+# Server-side codegen, used only by `sc-telemetry-mock`. Off by default so the shipped plugin
+# binary does not carry a gRPC server it never runs: under resolver v2 a feature enabled through
+# a dev-dependency is not unified into a plain `cargo build`.
+server = ["tonic/server", "tonic/router", "tonic/transport"]
+
+[dependencies]
+prost.workspace = true
+tonic = { workspace = true, features = ["codegen", "channel"] }
+tonic-prost.workspace = true
+
+[build-dependencies]
+tonic-prost-build.workspace = true

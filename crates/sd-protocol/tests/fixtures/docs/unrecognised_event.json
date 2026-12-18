@@ -1,0 +1,5 @@
+{
+  "event": "somethingElgatoAddedLater",
+  "context": "4a26056c3fc2c476f71b138f3adce850",
+  "payload": { "whatever": [ 1, 2, 3 ] }
+}

@@ -1,0 +1,91 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sc-telemetry-proto",
+    "crates/sc-telemetry-client",
+    "crates/sc-telemetry-mock",
+    "crates/sc-field-catalog",
+    "crates/sd-protocol",
+    "crates/sc-streamdeck",
+    "xtask",
+]
+exclude = ["deckview"]
+
+[workspace.package]
+version = "1.0.1"
+edition = "2021"
+rust-version = "1.95"
+publish = false
+license-file = "LICENSE"
+repository = "https://github.com/Iakona986/sc-opendeck-plugin"
+
+[workspace.dependencies]
+sc-telemetry-proto = { path = "crates/sc-telemetry-proto" }
+sc-telemetry-client = { path = "crates/sc-telemetry-client" }
+sc-telemetry-mock = { path = "crates/sc-telemetry-mock" }
+sc-field-catalog = { path = "crates/sc-field-catalog" }
+sd-protocol = { path = "crates/sd-protocol" }
+sc-streamdeck = { path = "crates/sc-streamdeck" }
+
+anyhow = "1"
+base64 = "0.22"
+bytes = "1"
+# The Game dial's LAST SEEN reads the PC's local clock; `clock` alone finds the time zone.
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+clap = { version = "4", features = ["derive", "env"] }
+futures-util = "0.3"
+# `xtask`'s key art draws text as Pillow does: FreeType hinting, shaped by `rustybuzz`. `bundled`
+# compiles FreeType with `cc`, so no system library is needed.
+freetype-rs = { version = "0.38", features = ["bundled"] }
+http = "1"
+indexmap = "2"
+http-body = "1"
+parking_lot = "0.12"
+# Unified with the copy `tiny-skia` pulls in. Direct because the key image is encoded at fast
+# compression rather than tiny-skia's default, which costs five times as much per key.
+png = "0.18"
+prost = "0.14"
+quick-xml = "0.42"
+# Pinned exactly: the golden images are byte-exact, and a rasteriser bump changes pixels.
+# Bumping this is a deliberate act that regenerates the goldens (`UPDATE_GOLDENS=1`).
+# `raster-images` draws a player's PNG meter icon, embedded in the key's SVG.
+resvg = { version = "=0.48.1", default-features = false, features = ["text", "raster-images"] }
+rustybuzz = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+# Finds the running game's exe; `system` alone covers the process list.
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+thiserror = "2"
+# Unified with the copy `resvg` pulls in; `png-format` is what encodes the key image and decodes
+# the composited background art.
+tiny-skia = { version = "0.12", features = ["png-format"] }
+tokio = { version = "1", features = ["full"] }
+tokio-stream = { version = "0.1", features = ["net"] }
+tokio-tungstenite = "0.24"
+toml = "0.8"
+tonic = "0.14"
+tower = "0.5"
+tonic-prost = "0.14"
+tonic-prost-build = "0.14"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# Glyph advances for the label width backstop. Same version `resvg` resolves, so there is one copy.
+ttf-parser = "0.25"
+# The nine profile bundles are `.streamDeckProfile` archives. `default-features = false`
+# leaves only the stored method, which is what these archives want anyway: the bytes are mostly
+# PNGs, already compressed, and a stored archive is byte-for-byte reproducible.
+zip = { version = "6", default-features = false }
+# Keyboard shortcuts on key presses (`crates/sc-streamdeck/src/press.rs`), Windows only. No default
+# features: those are the Linux X11 backend, which the plugin never uses.
+enigo = { version = "0.6", default-features = false }
+
+# Dependencies are optimised even in a debug build.
+#
+# The gauge renderer spends nearly all of its time inside `resvg`, `tiny-skia` and `png`, and
+# an unoptimised build of those is roughly forty times slower than an optimised one — enough that
+# the saturation replay cannot keep up with its own 1 kHz mock and times out. Our own crates
+# stay unoptimised, so debugging and backtraces are unaffected; only the dependency compile is
+# slower, and only once.
+[profile.dev.package."*"]
+opt-level = 3

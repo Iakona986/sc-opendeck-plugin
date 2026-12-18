@@ -1,0 +1,6 @@
+{
+  "action": "com.cloudimperiumgames.stardeck.trigger",
+  "context": "4a26056c3fc2c476f71b138f3adce850",
+  "event": "sendToPlugin",
+  "payload": { "request": "listTriggerableActions" }
+}

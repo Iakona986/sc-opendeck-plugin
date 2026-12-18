@@ -1,0 +1,12 @@
+{
+  "device": "3d9ce4375d551ebd0630ab716161f1f2",
+  "deviceInfo": {
+    "name": "Stream Deck +",
+    "size": {
+      "columns": 4,
+      "rows": 2
+    },
+    "type": 7
+  },
+  "event": "deviceDidConnect"
+}

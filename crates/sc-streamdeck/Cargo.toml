@@ -1,0 +1,67 @@
+[package]
+name = "sc-streamdeck"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# Both targets: the binary is what the Stream Deck app launches, the library is what `tests/` can
+# reach. Everything of substance lives in the library so the press path and the status key can be
+# driven from a test without a websocket.
+[lib]
+name = "sc_streamdeck"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sc-streamdeck"
+path = "src/main.rs"
+
+# The capture tool records live frames for `sc-telemetry-mock` to replay. A separate binary
+# rather than a subcommand of the plugin, because the Stream Deck app owns the plugin's argv.
+[[bin]]
+name = "capture"
+path = "src/bin/capture.rs"
+
+[dependencies]
+sc-field-catalog.workspace = true
+sc-telemetry-client.workspace = true
+sc-telemetry-proto.workspace = true
+sd-protocol.workspace = true
+
+anyhow.workspace = true
+base64.workspace = true
+chrono.workspace = true
+clap.workspace = true
+futures-util.workspace = true
+indexmap.workspace = true
+parking_lot.workspace = true
+png.workspace = true
+prost.workspace = true
+quick-xml.workspace = true
+resvg.workspace = true
+serde_json.workspace = true
+sysinfo.workspace = true
+thiserror.workspace = true
+tiny-skia.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync", "time"] }
+tokio-tungstenite.workspace = true
+tonic = { workspace = true, features = ["channel"] }
+ttf-parser.workspace = true
+
+# The danger list is data: `build.rs` turns `assets.toml`'s `hold_to_confirm` flags into a
+# compiled table, so the destructive actions are never named in Rust.
+[build-dependencies]
+serde.workspace = true
+toml.workspace = true
+
+# Windows only: the one platform the plugin injects keyboard input on (`src/press.rs`).
+[target.'cfg(windows)'.dependencies]
+enigo.workspace = true
+
+[dev-dependencies]
+sc-telemetry-mock.workspace = true
+# `test-util` is what lets the tick, the 5 s staleness timer and the emit-rate valve be tested on a
+# paused clock instead of by sleeping through them.
+tokio = { workspace = true, features = ["full", "test-util"] }

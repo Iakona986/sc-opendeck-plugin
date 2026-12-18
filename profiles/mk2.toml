@@ -1,0 +1,145 @@
+# Stream Deck MK2 (5x3): STATUS bottom right and the page key beside it on every page.
+name = "SC OpenDeck MK2"
+deck = "mk2"
+
+[[page]]
+name = "Flight"
+label = "PILOT"
+key = [
+  { at = "0,0", action = "boost", settings = { critical_effect = "pulse", idle_color = "#000000", press_effect = "flash", progress_dir = "btt", progress_layout = "side", progress_style = "segments" } },
+  { at = "1,0", kind = "gauge", field = "speed", settings = { visual = "line", graph_interval_ms = "250", graph_points = "48", label_show = true, line_width = "thin", value_show = true, value_size = "l" } },
+  { at = "2,0", kind = "gauge", field = "shields", settings = { visual = "progress", progress_style = "segments", progress_layout = "fill", progress_dir = "btt", bar_corners = "square", bar_motion = "droop", droop_color = "#5555ff", square_size = "xs" } },
+  { at = "3,0", kind = "gauge", field = "hull" },
+  { at = "4,0", action = "master-mode", settings = { mm_press = "nav_scm" } },
+  { at = "0,1", kind = "annunciator", field = "ann_hit" },
+  { at = "1,1", kind = "annunciator", field = "ann_prox" },
+  { at = "2,1", kind = "annunciator", field = "ann_misl" },
+  { at = "3,1", action = "quantum-drive" },
+  { at = "4,1", action = "operator-mode" },
+  { at = "0,2", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch" } },
+  { at = "1,2", kind = "state-toggle", field = "ifcs_coupled", settings = { toggle_style = "switch" } },
+  { at = "2,2", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "3,2", kind = "page", target = "Ship" },
+  { at = "4,2", kind = "status" },
+]
+
+[[page]]
+name = "Ship"
+label = "SHIP"
+key = [
+  { at = "0,0", kind = "state-toggle", field = "pwr_shields", settings = { toggle_style = "switch" } },
+  { at = "1,0", kind = "state-toggle", field = "pwr_engines", settings = { toggle_style = "switch" } },
+  { at = "2,0", kind = "state-toggle", field = "pwr_weapons", settings = { toggle_style = "switch" } },
+  { at = "3,0", kind = "gauge", field = "h2_fuel" },
+  { at = "4,0", kind = "gauge", field = "qt_fuel" },
+  { at = "0,1", kind = "state-toggle", field = "lights", settings = { toggle_style = "switch" } },
+  { at = "1,1", kind = "state-toggle", field = "doors_open", settings = { toggle_style = "switch" } },
+  { at = "2,1", kind = "state-toggle", field = "doors_lock", settings = { toggle_style = "switch" } },
+  { at = "3,1", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch" } },
+  { at = "4,1", kind = "trigger", game_action = "v_atc_request" },
+  { at = "0,2", kind = "trigger", game_action = "v_eject" },
+  { at = "1,2", kind = "trigger", game_action = "v_self_destruct" },
+  { at = "2,2", kind = "trigger", game_action = "v_emergency_exit" },
+  { at = "3,2", kind = "page", target = "Flight" },
+  { at = "4,2", kind = "status" },
+]
+
+[[page]]
+name = "On Foot"
+label = "SELF"
+key = [
+  { at = "0,0", kind = "gauge", field = "health", settings = { visual = "progress", progress_layout = "fill", progress_dir = "btt", range_min = "0", range_max = "100", accent_color = "#aa0000", track_color = "#550000", bar_motion = "droop", droop_color = "#5d0000", droop_edge = "drip", bg_color = "#000000", bg_opacity = 90, value_size = "xl", press_kind = "keys", press_keys = "v" } },
+  { at = "1,0", kind = "gauge", field = "heart_rate", settings = { visual = "ekg", ekg_speed = "fast", bars_style = "segments", label_text = "HEART RATE", bg_opacity = 85 } },
+  { at = "2,0", kind = "gauge", field = "oxygen", settings = { visual = "ring", progress_style = "segments", bg_opacity = 85 } },
+  { at = "3,0", kind = "gauge", field = "breathable" },
+  { at = "4,0", kind = "gauge", field = "ambient_radiation", settings = { visual = "led_arc" } },
+  { at = "0,1", action = "pilot" },
+  { at = "1,1", action = "mission" },
+  { at = "2,1", kind = "gauge", field = "locomotion" },
+  { at = "3,1", action = "operator-mode" },
+  { at = "0,2", kind = "trigger", game_action = "mobiglas" },
+  { at = "1,2", kind = "trigger", game_action = "v_starmap" },
+  { at = "2,2", kind = "trigger", game_action = "toggle_flashlight" },
+  { at = "3,2", kind = "page", target = "Social" },
+  { at = "4,2", kind = "status" },
+]
+
+[[page]]
+name = "Social"
+label = "SOCIAL"
+key = [
+  { at = "0,0", kind = "trigger", game_action = "emote_agree" },
+  { at = "1,0", kind = "trigger", game_action = "emote_angry" },
+  { at = "2,0", kind = "trigger", game_action = "emote_atease" },
+  { at = "3,0", kind = "trigger", game_action = "emote_attention" },
+  { at = "4,0", kind = "trigger", game_action = "emote_blah" },
+  { at = "0,1", kind = "trigger", game_action = "emote_bored" },
+  { at = "1,1", kind = "trigger", game_action = "emote_bow" },
+  { at = "2,1", kind = "trigger", game_action = "emote_burp" },
+  { at = "3,1", kind = "trigger", game_action = "emote_cheer" },
+  { at = "4,1", kind = "trigger", game_action = "emote_chicken" },
+  { at = "0,2", kind = "trigger", game_action = "emote_clap" },
+  { at = "1,2", kind = "trigger", game_action = "emote_come" },
+  { at = "2,2", kind = "trigger", game_action = "emote_cry" },
+  { at = "3,2", kind = "page", target = "On Foot" },
+  { at = "4,2", kind = "status" },
+]
+
+[[page]]
+name = "Mining"
+label = "MINE"
+key = [
+  { at = "2,0", kind = "trigger", game_action = "v_mining_use_consumable1" },
+  { at = "3,0", kind = "trigger", game_action = "v_mining_use_consumable2" },
+  { at = "4,0", kind = "trigger", game_action = "v_mining_use_consumable3" },
+  { at = "0,1", kind = "annunciator", field = "ann_hit" },
+  { at = "1,1", kind = "annunciator", field = "ann_prox" },
+  { at = "2,1", kind = "trigger", game_action = "v_mining_use_permanent_modifier" },
+  { at = "3,1", kind = "trigger", game_action = "v_scanning_trigger_scan", settings = { press_hold = "held" } },
+  { at = "4,1", action = "operator-mode" },
+  { at = "0,2", kind = "trigger", game_action = "v_jettison_volatile_cargo" },
+  { at = "2,2", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "3,2", kind = "page", target = "Ship" },
+  { at = "4,2", kind = "status" },
+]
+
+[[page]]
+name = "Salvage"
+label = "SALV"
+key = [
+  { at = "0,0", kind = "trigger", game_action = "v_salvage_toggle_gimbal_mode" },
+  { at = "1,0", kind = "trigger", game_action = "v_salvage_reset_gimbal" },
+  { at = "2,0", kind = "trigger", game_action = "v_salvage_cycle_modifiers_left" },
+  { at = "3,0", kind = "trigger", game_action = "v_salvage_cycle_modifiers_right" },
+  { at = "4,0", kind = "trigger", game_action = "v_salvage_cycle_modifiers_structural" },
+  { at = "0,1", kind = "annunciator", field = "ann_hit" },
+  { at = "1,1", kind = "annunciator", field = "ann_prox" },
+  { at = "3,1", kind = "trigger", game_action = "v_salvage_toggle_beam_spacing_axis" },
+  { at = "4,1", action = "operator-mode" },
+  { at = "0,2", kind = "trigger", game_action = "v_salvage_decrease_beam_spacing" },
+  { at = "1,2", kind = "trigger", game_action = "v_salvage_increase_beam_spacing" },
+  { at = "2,2", kind = "trigger", game_action = "v_scanning_trigger_scan", settings = { press_hold = "held" } },
+  { at = "3,2", kind = "page", target = "Ship" },
+  { at = "4,2", kind = "status" },
+]
+
+[[page]]
+name = "Scanning"
+label = "SCAN"
+key = [
+  { at = "0,0", action = "boost", settings = { critical_effect = "pulse", idle_color = "#000000", press_effect = "flash", progress_dir = "btt", progress_layout = "side", progress_style = "segments" } },
+  { at = "1,0", kind = "gauge", field = "speed", settings = { visual = "line", graph_interval_ms = "250", graph_points = "48", label_show = true, line_width = "thin", value_show = true, value_size = "l" } },
+  { at = "2,0", kind = "gauge", field = "shields", settings = { visual = "progress", progress_style = "segments", progress_layout = "fill", progress_dir = "btt", bar_corners = "square", bar_motion = "droop", droop_color = "#5555ff", square_size = "xs" } },
+  { at = "3,0", kind = "gauge", field = "hull" },
+  { at = "4,0", action = "master-mode", settings = { mm_press = "nav_scm" } },
+  { at = "0,1", kind = "annunciator", field = "ann_hit" },
+  { at = "1,1", kind = "annunciator", field = "ann_prox" },
+  { at = "2,1", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "3,1", action = "quantum-drive" },
+  { at = "4,1", action = "operator-mode" },
+  { at = "0,2", kind = "trigger", game_action = "v_scanning_trigger_scan", settings = { press_hold = "held" } },
+  { at = "1,2", kind = "trigger", game_action = "v_dec_scan_focus_level" },
+  { at = "2,2", kind = "trigger", game_action = "v_inc_scan_focus_level" },
+  { at = "3,2", kind = "page", target = "Ship" },
+  { at = "4,2", kind = "status" },
+]

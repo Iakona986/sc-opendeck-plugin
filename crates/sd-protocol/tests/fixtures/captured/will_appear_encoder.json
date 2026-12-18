@@ -1,0 +1,12 @@
+{
+  "action": "com.cloudimperiumgames.stardeck.encoder-selector",
+  "context": "48f5647c20c385cdf5ca1295d64fbbb6",
+  "device": "3d9ce4375d551ebd0630ab716161f1f2",
+  "event": "willAppear",
+  "payload": {
+    "controller": "Encoder",
+    "coordinates": { "column": 0, "row": 0 },
+    "isInMultiAction": false,
+    "settings": { "field_ids": ["doors_lock"] }
+  }
+}

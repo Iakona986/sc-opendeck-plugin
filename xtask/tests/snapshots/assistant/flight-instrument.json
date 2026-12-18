@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "fi_metric": {
+      "title": "Instrument",
+      "description": "Which instrument the key shows. Unset: Heading.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "speed",
+          "title": "Speed"
+        },
+        {
+          "const": "altitude",
+          "title": "Altitude (sea level)"
+        },
+        {
+          "const": "radar",
+          "title": "Radar altitude"
+        },
+        {
+          "const": "vertical",
+          "title": "Vertical speed"
+        },
+        {
+          "const": "density",
+          "title": "Atmospheric density"
+        }
+      ]
+    },
+    "fi_display": {
+      "title": "Display",
+      "description": "How the instrument is drawn. Digits and Tape suit every instrument except density, which has Digits and Picture only. Picture is a scale for heading, a log arc for speed, a scale with the ground for altitude, a log ladder for radar altitude, a zero bar for vertical speed and layers for density. Compass and Compass rose are for heading only. A display the instrument lacks falls back to digits. Unset: Digits.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "graphic",
+          "title": "Picture (scale, log arc, ladder, layers…; depends on the metric)"
+        },
+        {
+          "const": "tape",
+          "title": "Tape"
+        },
+        {
+          "const": "compass",
+          "title": "Compass (heading only)"
+        },
+        {
+          "const": "rose",
+          "title": "Compass rose (heading only)"
+        }
+      ]
+    },
+    "fi_color": {
+      "title": "Colour",
+      "description": "Main colour of the instrument. Unset is role:accent. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "role:accent",
+            "role:mode",
+            "role:danger",
+            "role:caution",
+            "role:active",
+            "role:ready",
+            "role:charge",
+            "role:label",
+            "role:value",
+            "role:track",
+            "role:face",
+            "role:absent"
+          ]
+        },
+        {
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      ]
+    },
+    "label_text": {
+      "title": "Label",
+      "description": "Text drawn on the key. Unset shows the instrument's own label.",
+      "type": "string",
+      "maxLength": 32
+    },
+    "label_size": {
+      "title": "Label size",
+      "description": "Size of the label text. Unset: Auto.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "s",
+          "title": "Small"
+        },
+        {
+          "const": "m",
+          "title": "Medium"
+        },
+        {
+          "const": "l",
+          "title": "Large"
+        },
+        {
+          "const": "xl",
+          "title": "Extra large"
+        }
+      ]
+    },
+    "bg_color": {
+      "title": "Background colour",
+      "description": "Colour behind the key's face. Unset is role:face. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "role:accent",
+            "role:mode",
+            "role:danger",
+            "role:caution",
+            "role:active",
+            "role:ready",
+            "role:charge",
+            "role:label",
+            "role:value",
+            "role:track",
+            "role:face",
+            "role:absent"
+          ]
+        },
+        {
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      ]
+    },
+    "see_through": {
+      "title": "See-through",
+      "description": "When true, the key has no background of its own, so the page background shows through.",
+      "type": "boolean"
+    },
+    "dead_tint": {
+      "title": "Death tint",
+      "description": "When true (the default), the key is tinted red while the player is dead.",
+      "type": "boolean"
+    }
+  }
+}

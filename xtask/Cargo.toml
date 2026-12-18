@@ -1,0 +1,35 @@
+[package]
+name = "xtask"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+# The key art: text drawn as Pillow drew it, so the pixels match the art it replaced.
+freetype-rs.workspace = true
+png.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# `brand-art` only: the brand badge is SVG. A rendering library, not a runtime crate, so the
+# rule that codegen builds without the plugin still holds.
+resvg.workspace = true
+rustybuzz.workspace = true
+tiny-skia.workspace = true
+toml.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+sha2.workspace = true
+tempfile = "3"
+
+# `tests/profile_seam.rs` only, and deliberately a *dev*-dependency: codegen must build
+# in a tree with no plugin, and `cargo build -p xtask` still does. The test needs the runtime's
+# compiled-in profile table because the string the supervisor puts in a `switchToProfile` is the
+# thing the manifest has to agree with, and asserting that against a re-read of `profiles.toml`
+# would only prove the file agrees with itself.
+sc-streamdeck.workspace = true

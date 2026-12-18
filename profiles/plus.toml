@@ -1,0 +1,101 @@
+# Stream Deck + (4x2, four dials). No rail and no page keys: pages change by auto-switching only.
+name = "SC OpenDeck Plus"
+deck = "plus"
+
+[[page]]
+name = "Flight"
+label = "PILOT"
+key = [
+  { at = "0,0", kind = "annunciator", field = "ann_hit" },
+  { at = "1,0", kind = "annunciator", field = "ann_prox" },
+  { at = "2,0", kind = "annunciator", field = "ann_misl" },
+  { at = "3,0", action = "quantum-drive" },
+  { at = "0,1", action = "boost", settings = { critical_effect = "pulse", idle_color = "#000000", press_effect = "flash", progress_dir = "btt", progress_layout = "side", progress_style = "segments" } },
+  { at = "1,1", kind = "gauge", field = "shields", settings = { visual = "progress", progress_style = "segments", progress_layout = "fill", progress_dir = "btt", bar_corners = "square", bar_motion = "droop", droop_color = "#5555ff", square_size = "xs" } },
+  { at = "2,1", kind = "gauge", field = "hull" },
+  { at = "3,1", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch" } },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+  { at = 3, dial = "encoder-instruments", settings = { fd_start = "alt", fd_view_low = "alt:e", fd_view_atmo = "alt:e", fd_view_space = "g" } },
+]
+
+[[page]]
+name = "On Foot"
+label = "SELF"
+key = [
+  { at = "0,0", kind = "gauge", field = "health", settings = { visual = "progress", progress_layout = "fill", progress_dir = "btt", range_min = "0", range_max = "100", accent_color = "#aa0000", track_color = "#550000", bar_motion = "droop", droop_color = "#5d0000", droop_edge = "drip", bg_color = "#000000", bg_opacity = 90, value_size = "xl", press_kind = "keys", press_keys = "v" } },
+  { at = "1,0", kind = "gauge", field = "oxygen", settings = { visual = "ring", progress_style = "segments", bg_opacity = 85 } },
+  { at = "2,0", kind = "gauge", field = "breathable" },
+  { at = "3,0", kind = "gauge", field = "ambient_radiation", settings = { visual = "led_arc" } },
+  { at = "0,1", kind = "trigger", game_action = "mobiglas" },
+  { at = "1,1", kind = "trigger", game_action = "v_starmap" },
+  { at = "2,1", kind = "trigger", game_action = "toggle_flashlight" },
+  { at = "3,1", action = "operator-mode" },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+  { at = 3, dial = "encoder-game" },
+]
+
+[[page]]
+name = "Mining"
+label = "MINE"
+key = [
+  { at = "0,0", kind = "annunciator", field = "ann_hit" },
+  { at = "1,0", kind = "annunciator", field = "ann_prox" },
+  { at = "2,0", kind = "annunciator", field = "ann_misl" },
+  { at = "3,0", action = "operator-mode" },
+  { at = "0,1", kind = "trigger", game_action = "v_mining_use_consumable1" },
+  { at = "1,1", kind = "trigger", game_action = "v_mining_use_consumable2" },
+  { at = "2,1", kind = "trigger", game_action = "v_mining_use_consumable3" },
+  { at = "3,1", kind = "trigger", game_action = "v_mining_use_permanent_modifier" },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+]
+
+[[page]]
+name = "Salvage"
+label = "SALV"
+key = [
+  { at = "0,0", kind = "annunciator", field = "ann_hit" },
+  { at = "1,0", kind = "annunciator", field = "ann_prox" },
+  { at = "2,0", kind = "trigger", game_action = "v_salvage_toggle_gimbal_mode" },
+  { at = "3,0", action = "operator-mode" },
+  { at = "0,1", kind = "trigger", game_action = "v_salvage_cycle_modifiers_left" },
+  { at = "1,1", kind = "trigger", game_action = "v_salvage_cycle_modifiers_right" },
+  { at = "2,1", kind = "trigger", game_action = "v_salvage_cycle_modifiers_structural" },
+  { at = "3,1", kind = "trigger", game_action = "v_salvage_reset_gimbal" },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+]
+
+[[page]]
+name = "Scanning"
+label = "SCAN"
+key = [
+  { at = "0,0", kind = "annunciator", field = "ann_hit" },
+  { at = "1,0", kind = "annunciator", field = "ann_prox" },
+  { at = "2,0", kind = "annunciator", field = "ann_misl" },
+  { at = "3,0", action = "operator-mode" },
+  { at = "0,1", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "1,1", kind = "trigger", game_action = "v_scanning_trigger_scan", settings = { press_hold = "held" } },
+  { at = "2,1", kind = "trigger", game_action = "v_inc_scan_focus_level" },
+  { at = "3,1", kind = "trigger", game_action = "v_dec_scan_focus_level" },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+  { at = 3, dial = "encoder-instruments", settings = { fd_start = "alt", fd_view_low = "alt:e", fd_view_atmo = "alt:e", fd_view_space = "g" } },
+]

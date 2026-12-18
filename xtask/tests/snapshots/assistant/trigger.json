@@ -1,0 +1,1069 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "action_name": {
+      "title": "Game action",
+      "description": "The Star Citizen action the key fires, e.g. v_toggle_landing_system for the landing gear. Pick from the list; the key does nothing without it.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "v_lights",
+          "title": "LIGHTS (lights)",
+          "description": "lights_controller"
+        },
+        {
+          "const": "v_lights_off",
+          "title": "LGT OFF (lights off)",
+          "description": "lights_controller"
+        },
+        {
+          "const": "v_lights_on",
+          "title": "LGT ON (lights on)",
+          "description": "lights_controller"
+        },
+        {
+          "const": "mobiglas",
+          "title": "MOBIGLAS (mobiglas)",
+          "description": "player"
+        },
+        {
+          "const": "toggleEquipHelmet",
+          "title": "HELMET (toggleEquipHelmet)",
+          "description": "player"
+        },
+        {
+          "const": "toggle_flashlight",
+          "title": "FLASHLT (toggle flashlight)",
+          "description": "player"
+        },
+        {
+          "const": "v_starmap",
+          "title": "STARMAP (starmap)",
+          "description": "player"
+        },
+        {
+          "const": "visor_wipe",
+          "title": "WIPE (visor wipe)",
+          "description": "player"
+        },
+        {
+          "const": "pc_pit_inventory",
+          "title": "INVENTRY (pc pit inventory)",
+          "description": "player_choice"
+        },
+        {
+          "const": "emote_agree",
+          "title": "AGREE (emote agree)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_angry",
+          "title": "ANGRY (emote angry)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_atease",
+          "title": "AT EASE (emote atease)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_attention",
+          "title": "ATTENTN (emote attention)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_blah",
+          "title": "BLAH (emote blah)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_bored",
+          "title": "BORED (emote bored)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_bow",
+          "title": "BOW (emote bow)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_burp",
+          "title": "BURP (emote burp)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_cheer",
+          "title": "CHEER (emote cheer)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_chicken",
+          "title": "CHICKEN (emote chicken)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_clap",
+          "title": "CLAP (emote clap)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_come",
+          "title": "COME (emote come)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_cry",
+          "title": "CRY (emote cry)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_dance",
+          "title": "DANCE (emote dance)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_disagree",
+          "title": "DISAGREE (emote disagree)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_failure",
+          "title": "FAILURE (emote failure)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_flex",
+          "title": "FLEX (emote flex)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_flirt",
+          "title": "FLIRT (emote flirt)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_gasp",
+          "title": "GASP (emote gasp)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_gloat",
+          "title": "GLOAT (emote gloat)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_greet",
+          "title": "GREET (emote greet)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_laugh",
+          "title": "LAUGH (emote laugh)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_launch",
+          "title": "LAUNCH (emote launch)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_point",
+          "title": "POINT (emote point)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_rude",
+          "title": "RUDE (emote rude)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_salute",
+          "title": "SALUTE (emote salute)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_sit",
+          "title": "SIT (emote sit)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_sleep",
+          "title": "SLEEP (emote sleep)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_smell",
+          "title": "SMELL (emote smell)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_taunt",
+          "title": "TAUNT (emote taunt)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_threaten",
+          "title": "THREATEN (emote threaten)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_wait",
+          "title": "WAIT (emote wait)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_wave",
+          "title": "WAVE (emote wave)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "emote_whistle",
+          "title": "WHISTLE (emote whistle)",
+          "description": "player_emotes"
+        },
+        {
+          "const": "foip_cyclechannel",
+          "title": "CHANNEL (foip cyclechannel)",
+          "description": "player_input_optical_tracking"
+        },
+        {
+          "const": "foip_pushtotalk",
+          "title": "PTT (foip pushtotalk)",
+          "description": "player_input_optical_tracking"
+        },
+        {
+          "const": "foip_pushtotalk_proximity",
+          "title": "PTT PROX (foip pushtotalk proximity)",
+          "description": "player_input_optical_tracking"
+        },
+        {
+          "const": "foip_viewownplayer",
+          "title": "SELF CAM (foip viewownplayer)",
+          "description": "player_input_optical_tracking"
+        },
+        {
+          "const": "headtrack_enabled",
+          "title": "HEADTRK (headtrack enabled)",
+          "description": "player_input_optical_tracking"
+        },
+        {
+          "const": "headtrack_recenter_device",
+          "title": "HT RECTR (headtrack recenter device)",
+          "description": "player_input_optical_tracking"
+        },
+        {
+          "const": "hmd_recenter",
+          "title": "VR RECTR (hmd recenter)",
+          "description": "player_input_optical_tracking"
+        },
+        {
+          "const": "hmd_theater_mode_toggle",
+          "title": "THEATER (hmd theater mode toggle)",
+          "description": "player_input_optical_tracking"
+        },
+        {
+          "const": "hmd_toggle",
+          "title": "VR ON (hmd toggle)",
+          "description": "player_input_optical_tracking"
+        },
+        {
+          "const": "v_close_all_doors",
+          "title": "SHUT DRS (close all doors)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_lock_all_doors",
+          "title": "LOCK DRS (lock all doors)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_lock_all_ports",
+          "title": "LOCK PRT (lock all ports)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_open_all_doors",
+          "title": "OPEN DRS (open all doors)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_toggle_all_doorlocks",
+          "title": "DR LOCKS (toggle all doorlocks)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_toggle_all_doors",
+          "title": "DOORS (toggle all doors)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_toggle_all_portlocks",
+          "title": "PRT LOCK (toggle all portlocks)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_unlock_all_doors",
+          "title": "UNLK DRS (unlock all doors)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_unlock_all_ports",
+          "title": "UNLK PRT (unlock all ports)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_eject",
+          "title": "EJECT (eject)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_emergency_exit",
+          "title": "EXT SEAT (emergency exit)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_enter_remote_turret_1",
+          "title": "TURRET 1 (enter remote turret 1)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_enter_remote_turret_2",
+          "title": "TURRET 2 (enter remote turret 2)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_enter_remote_turret_3",
+          "title": "TURRET 3 (enter remote turret 3)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_light_amplification_off",
+          "title": "LAMP OFF (light amplification off)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_light_amplification_on",
+          "title": "LAMP ON (light amplification on)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_light_amplification_toggle",
+          "title": "LAMP (light amplification toggle)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_operator_mode_cycle_back",
+          "title": "OPS PREV (operator mode cycle back)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_operator_mode_cycle_forward",
+          "title": "OPS NEXT (operator mode cycle forward)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_set_flight_mode",
+          "title": "FLIGHT (set flight mode)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_set_guns_mode",
+          "title": "GUNS (set guns mode)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_set_mining_mode",
+          "title": "MINING (set mining mode)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_set_quantum_mode",
+          "title": "QUANTUM (set quantum mode)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_set_refuel_mode",
+          "title": "REFUEL (set refuel mode)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_set_salvage_mode",
+          "title": "SALVAGE (set salvage mode)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_set_scan_mode",
+          "title": "SCANNING (set scan mode)",
+          "description": "seat_general"
+        },
+        {
+          "const": "v_toggle_docking_request",
+          "title": "DOCKING (toggle docking request)",
+          "description": "spaceship_docking"
+        },
+        {
+          "const": "v_flightready",
+          "title": "FLT RDY (flightready)",
+          "description": "spaceship_general"
+        },
+        {
+          "const": "v_self_destruct",
+          "title": "DESTRUCT (self destruct)",
+          "description": "spaceship_general"
+        },
+        {
+          "const": "v_toggle_mining_laser_type",
+          "title": "FRAC/EXT (toggle mining laser type)",
+          "description": "spaceship_mining"
+        },
+        {
+          "const": "v_mining_use_consumable1",
+          "title": "MODULE 1 (mining use consumable1)",
+          "description": "spaceship_mining"
+        },
+        {
+          "const": "v_mining_use_consumable2",
+          "title": "MODULE 2 (mining use consumable2)",
+          "description": "spaceship_mining"
+        },
+        {
+          "const": "v_mining_use_consumable3",
+          "title": "MODULE 3 (mining use consumable3)",
+          "description": "spaceship_mining"
+        },
+        {
+          "const": "v_mining_use_permanent_modifier",
+          "title": "PERM MOD (mining use permanent modifier)",
+          "description": "spaceship_mining"
+        },
+        {
+          "const": "v_jettison_volatile_cargo",
+          "title": "JETTISON (jettison volatile cargo)",
+          "description": "spaceship_mining"
+        },
+        {
+          "const": "v_atc_request",
+          "title": "ATC (atc request)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_atc_loading_area_request",
+          "title": "ATC CRGO (atc loading area request)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_toggle_landing_system",
+          "title": "GEAR (toggle landing system)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_deploy_landing_system",
+          "title": "GEAR DN (deploy landing system)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_retract_landing_system",
+          "title": "GEAR UP (retract landing system)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_flight_advanced_hud_off",
+          "title": "HUD OFF (flight advanced hud off)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_flight_advanced_hud_on",
+          "title": "HUD ON (flight advanced hud on)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_flight_advanced_hud_toggle",
+          "title": "ADV HUD (flight advanced hud toggle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_toggle_gforce_safety",
+          "title": "G-SAFE (ifcs toggle gforce safety)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_gsafe_on",
+          "title": "G-SF ON (ifcs gsafe on)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_gsafe_off",
+          "title": "G-SF OFF (ifcs gsafe off)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_command_off",
+          "title": "CMD OFF (ifcs command off)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_command_on",
+          "title": "CMD ON (ifcs command on)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_command_toggle",
+          "title": "CMD (ifcs command toggle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_core_off",
+          "title": "IFCS OFF (ifcs core off)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_core_on",
+          "title": "IFCS ON (ifcs core on)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_core_toggle",
+          "title": "IFCS (ifcs core toggle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_gravity_compensation_off",
+          "title": "GRV OFF (ifcs gravity compensation off)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_gravity_compensation_on",
+          "title": "GRV ON (ifcs gravity compensation on)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_gravity_compensation_toggle",
+          "title": "GRAVCOMP (ifcs gravity compensation toggle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_proximity_assist_off",
+          "title": "PROX OFF (ifcs proximity assist off)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_proximity_assist_on",
+          "title": "PROX ON (ifcs proximity assist on)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_proximity_assist_toggle",
+          "title": "PROX (ifcs proximity assist toggle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_reset_gmeter_max",
+          "title": "G RESET (ifcs reset gmeter max)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_speed_limiter_off",
+          "title": "LIM OFF (ifcs speed limiter off)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_speed_limiter_on",
+          "title": "LIM ON (ifcs speed limiter on)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_speed_limiter_toggle",
+          "title": "SPD LIM (ifcs speed limiter toggle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_speed_limiter_down",
+          "title": "LIM DN (ifcs speed limiter down)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_speed_limiter_up",
+          "title": "LIM UP (ifcs speed limiter up)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_stability_off",
+          "title": "STAB OFF (ifcs stability off)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_stability_on",
+          "title": "STAB ON (ifcs stability on)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_stability_toggle",
+          "title": "STAB (ifcs stability toggle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_toggle_esp",
+          "title": "ESP (ifcs toggle esp)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_vector_decoupling_off",
+          "title": "COUPLED (ifcs vector decoupling off)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_vector_decoupling_on",
+          "title": "DECPL ON (ifcs vector decoupling on)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_vector_decoupling_toggle",
+          "title": "DECOUPLE (ifcs vector decoupling toggle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_wind_compensation_off",
+          "title": "WIND OFF (ifcs wind compensation off)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_wind_compensation_on",
+          "title": "WIND ON (ifcs wind compensation on)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_wind_compensation_toggle",
+          "title": "WINDCOMP (ifcs wind compensation toggle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_throttle_swap_mode",
+          "title": "SWAP THR (ifcs throttle swap mode)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_throttle_set_sticky",
+          "title": "STICKY (ifcs throttle set sticky)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_ifcs_throttle_set_normal",
+          "title": "NORMAL (ifcs throttle set normal)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_master_mode_cycle",
+          "title": "MODE (master mode cycle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_master_mode_set_nav",
+          "title": "NAV (master mode set nav)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_master_mode_set_scm",
+          "title": "SCM (master mode set scm)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_transform_cycle",
+          "title": "XFORM (transform cycle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_transform_deploy",
+          "title": "XFRM OUT (transform deploy)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_transform_retract",
+          "title": "XFRM IN (transform retract)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_vtol_off",
+          "title": "VTOL OFF (vtol off)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_vtol_on",
+          "title": "VTOL ON (vtol on)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_vtol_toggle",
+          "title": "VTOL (vtol toggle)",
+          "description": "spaceship_movement"
+        },
+        {
+          "const": "v_power_set_off",
+          "title": "PWR OFF (power set off)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_power_set_on",
+          "title": "PWR ON (power set on)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_power_set_shields_off",
+          "title": "SHLD OFF (power set shields off)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_power_set_shields_on",
+          "title": "SHLD ON (power set shields on)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_power_set_thrusters_off",
+          "title": "THRSTOFF (power set thrusters off)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_power_set_thrusters_on",
+          "title": "THRST ON (power set thrusters on)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_power_set_weapons_off",
+          "title": "WPN OFF (power set weapons off)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_power_set_weapons_on",
+          "title": "WPN ON (power set weapons on)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_power_toggle",
+          "title": "POWER (power toggle)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_power_toggle_shields",
+          "title": "SHIELDS (power toggle shields)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_power_toggle_thrusters",
+          "title": "THRUST (power toggle thrusters)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_power_toggle_weapons",
+          "title": "WEAPONS (power toggle weapons)",
+          "description": "spaceship_power"
+        },
+        {
+          "const": "v_toggle_qdrive_engagement",
+          "title": "QT DRIVE (toggle qdrive engagement)",
+          "description": "spaceship_quantum"
+        },
+        {
+          "const": "v_invoke_ping",
+          "title": "PING (invoke ping)",
+          "description": "spaceship_radar"
+        },
+        {
+          "const": "v_salvage_toggle_gimbal_mode",
+          "title": "SLV GMBL (salvage toggle gimbal mode)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_reset_gimbal",
+          "title": "GMB RST (salvage reset gimbal)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_increase_beam_spacing",
+          "title": "SPACE + (salvage increase beam spacing)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_decrease_beam_spacing",
+          "title": "SPACE - (salvage decrease beam spacing)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_toggle_beam_spacing_axis",
+          "title": "AXIS (salvage toggle beam spacing axis)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_focus_all_heads",
+          "title": "FOC ALL (salvage focus all heads)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_focus_left",
+          "title": "FOC L (salvage focus left)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_focus_right",
+          "title": "FOC R (salvage focus right)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_focus_fracture",
+          "title": "SLV FRAC (salvage focus fracture)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_focus_disintegrate",
+          "title": "SLV DIS (salvage focus disintegrate)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_cycle_modifiers_focused",
+          "title": "MOD FOC (salvage cycle modifiers focused)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_cycle_modifiers_left",
+          "title": "MOD L (salvage cycle modifiers left)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_cycle_modifiers_right",
+          "title": "MOD R (salvage cycle modifiers right)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_salvage_cycle_modifiers_structural",
+          "title": "MOD STR (salvage cycle modifiers structural)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "tractor_beam_vehicle_increase_distance",
+          "title": "TRCT OUT (tractor beam vehicle increase distance)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "tractor_beam_vehicle_decrease_distance",
+          "title": "TRCT IN (tractor beam vehicle decrease distance)",
+          "description": "spaceship_salvage"
+        },
+        {
+          "const": "v_scanning_trigger_scan",
+          "title": "SCAN (scanning trigger scan)",
+          "description": "spaceship_scanning"
+        },
+        {
+          "const": "v_inc_scan_focus_level",
+          "title": "FOCUS + (inc scan focus level)",
+          "description": "spaceship_scanning"
+        },
+        {
+          "const": "v_dec_scan_focus_level",
+          "title": "FOCUS - (dec scan focus level)",
+          "description": "spaceship_scanning"
+        },
+        {
+          "const": "v_target_hail",
+          "title": "HAIL (target hail)",
+          "description": "spaceship_target_hailing"
+        },
+        {
+          "const": "v_weapon_gimbals_state_set_locked",
+          "title": "GMB LOCK (weapon gimbals state set locked)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_gimbals_state_set_unlocked",
+          "title": "GMB FREE (weapon gimbals state set unlocked)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_gimbals_state_toggle",
+          "title": "GIMBAL (weapon gimbals state toggle)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_combination_type_set_combined_weapon_group",
+          "title": "PIP GRP (weapon pip combination type set combined weapon group)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_combination_type_set_single",
+          "title": "PIP ONE (weapon pip combination type set single)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_combination_type_toggle",
+          "title": "PIP MODE (weapon pip combination type toggle)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_fade_off",
+          "title": "FADE OFF (weapon pip fade off)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_fade_on",
+          "title": "FADE ON (weapon pip fade on)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_fade_toggle",
+          "title": "PIP FADE (weapon pip fade toggle)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_prec_line_off",
+          "title": "PREC OFF (weapon pip prec line off)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_prec_line_on",
+          "title": "PREC ON (weapon pip prec line on)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_prec_line_toggle",
+          "title": "PREC LN (weapon pip prec line toggle)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_set_lag",
+          "title": "PIP LAG (weapon pip set lag)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_set_lead",
+          "title": "PIP LEAD (weapon pip set lead)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_pip_toggle_lead_lag",
+          "title": "LEAD/LAG (weapon pip toggle lead lag)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_staggered_fire_off",
+          "title": "STGR OFF (weapon staggered fire off)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_staggered_fire_on",
+          "title": "STGR ON (weapon staggered fire on)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_staggered_fire_toggle",
+          "title": "STAGGER (weapon staggered fire toggle)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_ui_scale_off",
+          "title": "MAG OFF (weapon ui scale off)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_ui_scale_on",
+          "title": "MAG ON (weapon ui scale on)",
+          "description": "spaceship_weapons"
+        },
+        {
+          "const": "v_weapon_ui_scale_toggle",
+          "title": "MAGNIFY (weapon ui scale toggle)",
+          "description": "spaceship_weapons"
+        }
+      ]
+    },
+    "icon_style": {
+      "title": "Icon style",
+      "description": "How the action is drawn: its full icon, only its glyph in the icon colour, glyph and label, label only, or an image set in the Stream Deck app. Unset: Action icon.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "glyph",
+          "title": "Glyph"
+        },
+        {
+          "const": "glyph_label",
+          "title": "Glyph and label"
+        },
+        {
+          "const": "label",
+          "title": "Label only"
+        },
+        {
+          "const": "app",
+          "title": "Stream Deck image (set in the app)"
+        }
+      ]
+    },
+    "icon_color": {
+      "title": "Icon colour",
+      "description": "Colour of the glyph, label and frame. Unset uses the action's own role, usually role:accent. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "role:accent",
+            "role:mode",
+            "role:danger",
+            "role:caution",
+            "role:active",
+            "role:ready",
+            "role:charge",
+            "role:label",
+            "role:value",
+            "role:track",
+            "role:face",
+            "role:absent"
+          ]
+        },
+        {
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      ]
+    },
+    "label_text": {
+      "title": "Label",
+      "description": "Text drawn on the key. Unset shows the action's own short label. Keep it short: about 8 characters fit at the larger sizes.",
+      "type": "string",
+      "maxLength": 32
+    },
+    "label_size": {
+      "title": "Label size",
+      "description": "Size of the label text. Unset: Auto.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "s",
+          "title": "Small"
+        },
+        {
+          "const": "m",
+          "title": "Medium"
+        },
+        {
+          "const": "l",
+          "title": "Large"
+        },
+        {
+          "const": "xl",
+          "title": "Extra large"
+        }
+      ]
+    },
+    "see_through": {
+      "title": "See-through",
+      "description": "When true, the key has no background of its own, so the page background shows through.",
+      "type": "boolean"
+    },
+    "dead_tint": {
+      "title": "Death tint",
+      "description": "When true (the default), the key is tinted red while the player is dead.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "action_name"
+  ]
+}

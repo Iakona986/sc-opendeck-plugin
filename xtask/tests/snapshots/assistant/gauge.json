@@ -1,0 +1,714 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "field_id": {
+      "title": "Telemetry value",
+      "description": "Which game value the key shows, e.g. speed, altitude, shield level, hull health, hydrogen fuel, heart rate. The key shows nothing useful without it.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "alt",
+          "title": "Altitude"
+        },
+        {
+          "const": "radar_alt",
+          "title": "Radar Altitude"
+        },
+        {
+          "const": "vsi",
+          "title": "Vertical Speed"
+        },
+        {
+          "const": "speed",
+          "title": "Speed"
+        },
+        {
+          "const": "atmo_density",
+          "title": "Atmospheric Density"
+        },
+        {
+          "const": "heading",
+          "title": "Heading"
+        },
+        {
+          "const": "h2_fuel",
+          "title": "Hydrogen Fuel"
+        },
+        {
+          "const": "qt_fuel",
+          "title": "Quantum Fuel"
+        },
+        {
+          "const": "boost_reserves",
+          "title": "Boost Reserves"
+        },
+        {
+          "const": "boost_output",
+          "title": "Boost Output"
+        },
+        {
+          "const": "boost_engaged",
+          "title": "Boost Engaged"
+        },
+        {
+          "const": "boost_critical",
+          "title": "Boost Reserves Critical"
+        },
+        {
+          "const": "g_current",
+          "title": "G-Force"
+        },
+        {
+          "const": "g_max",
+          "title": "Peak G-Force"
+        },
+        {
+          "const": "is_landed",
+          "title": "Landed"
+        },
+        {
+          "const": "gear",
+          "title": "Landing Gear"
+        },
+        {
+          "const": "vtol",
+          "title": "VTOL Thrusters"
+        },
+        {
+          "const": "transformation",
+          "title": "Transformation"
+        },
+        {
+          "const": "ifcs_coupled",
+          "title": "Decoupled Flight Mode"
+        },
+        {
+          "const": "ifcs_esp",
+          "title": "Enhanced Stick Precision"
+        },
+        {
+          "const": "ifcs_gravity_comp",
+          "title": "Gravity Compensation"
+        },
+        {
+          "const": "ifcs_g_safe",
+          "title": "G-Safe"
+        },
+        {
+          "const": "ifcs_cruise",
+          "title": "Cruise Control"
+        },
+        {
+          "const": "ifcs_speed_limiter",
+          "title": "Speed Limiter"
+        },
+        {
+          "const": "ifcs_prox_assist",
+          "title": "Proximity Assist"
+        },
+        {
+          "const": "ifcs_prox_assist_landing",
+          "title": "Proximity Assist (Landing)"
+        },
+        {
+          "const": "ifcs_stability",
+          "title": "Stability Assist"
+        },
+        {
+          "const": "ifcs_core",
+          "title": "IFCS Core"
+        },
+        {
+          "const": "ifcs_wind_comp",
+          "title": "Wind Compensation"
+        },
+        {
+          "const": "ifcs_command_behaviour",
+          "title": "Command Behaviour"
+        },
+        {
+          "const": "ifcs_spacebrake_boost",
+          "title": "Spacebrake Engages Boost"
+        },
+        {
+          "const": "hud_adv_scm",
+          "title": "Advanced HUD (SCM)"
+        },
+        {
+          "const": "hud_adv_nav",
+          "title": "Advanced HUD (NAV)"
+        },
+        {
+          "const": "hud_labels",
+          "title": "Advanced HUD Labels"
+        },
+        {
+          "const": "course_prediction",
+          "title": "Course Prediction"
+        },
+        {
+          "const": "ifcs_g_safe_boost_off",
+          "title": "G-Safe Disabled By Boost"
+        },
+        {
+          "const": "flight_light_amp",
+          "title": "Cockpit Light Amplification"
+        },
+        {
+          "const": "hull",
+          "title": "Hull Health"
+        },
+        {
+          "const": "shields",
+          "title": "Shield Level"
+        },
+        {
+          "const": "shield_front",
+          "title": "Front Shield"
+        },
+        {
+          "const": "shield_back",
+          "title": "Back Shield"
+        },
+        {
+          "const": "shield_left",
+          "title": "Left Shield"
+        },
+        {
+          "const": "shield_right",
+          "title": "Right Shield"
+        },
+        {
+          "const": "master_mode",
+          "title": "Master Mode"
+        },
+        {
+          "const": "master_spooled",
+          "title": "Master Mode Spooled"
+        },
+        {
+          "const": "qt_state",
+          "title": "Quantum Travel"
+        },
+        {
+          "const": "qt_spool",
+          "title": "Quantum Spool"
+        },
+        {
+          "const": "qt_calib",
+          "title": "Quantum Calibration"
+        },
+        {
+          "const": "qt_dest",
+          "title": "Quantum Destination"
+        },
+        {
+          "const": "qt_eta",
+          "title": "Quantum Arrival In"
+        },
+        {
+          "const": "qt_dist",
+          "title": "Quantum Distance Left"
+        },
+        {
+          "const": "pwr_plants",
+          "title": "Powerplants"
+        },
+        {
+          "const": "pwr_engines",
+          "title": "Engines"
+        },
+        {
+          "const": "pwr_weapons",
+          "title": "Weapons Power"
+        },
+        {
+          "const": "pwr_coolers",
+          "title": "Coolers"
+        },
+        {
+          "const": "pwr_life_support",
+          "title": "Life Support"
+        },
+        {
+          "const": "pwr_gravity_gen",
+          "title": "Gravity Generators"
+        },
+        {
+          "const": "pwr_sensors",
+          "title": "Sensors"
+        },
+        {
+          "const": "pwr_shields",
+          "title": "Shield Generators"
+        },
+        {
+          "const": "pwr_shield_emitters",
+          "title": "Shield Emitters"
+        },
+        {
+          "const": "veh_name",
+          "title": "Vehicle Name"
+        },
+        {
+          "const": "veh_class",
+          "title": "Vehicle Class"
+        },
+        {
+          "const": "veh_manufacturer",
+          "title": "Manufacturer"
+        },
+        {
+          "const": "veh_type",
+          "title": "Vehicle Type"
+        },
+        {
+          "const": "lights",
+          "title": "Exterior Lights"
+        },
+        {
+          "const": "doors_open",
+          "title": "Doors"
+        },
+        {
+          "const": "doors_lock",
+          "title": "Door Locks"
+        },
+        {
+          "const": "ann_pwr",
+          "title": "Power Annunciator"
+        },
+        {
+          "const": "ann_wpn",
+          "title": "Weapons Annunciator"
+        },
+        {
+          "const": "ann_thr",
+          "title": "Thrusters Annunciator"
+        },
+        {
+          "const": "ann_shld",
+          "title": "Shields Annunciator"
+        },
+        {
+          "const": "ann_cool",
+          "title": "Cooling Annunciator"
+        },
+        {
+          "const": "ann_qdrv",
+          "title": "Quantum Drive Annunciator"
+        },
+        {
+          "const": "ann_radr",
+          "title": "Radar Annunciator"
+        },
+        {
+          "const": "ann_prox",
+          "title": "Proximity Annunciator"
+        },
+        {
+          "const": "ann_hit",
+          "title": "Hit Annunciator"
+        },
+        {
+          "const": "ann_misl",
+          "title": "Missile Annunciator"
+        },
+        {
+          "const": "health",
+          "title": "Health"
+        },
+        {
+          "const": "oxygen",
+          "title": "Blood Oxygen"
+        },
+        {
+          "const": "hunger",
+          "title": "Hunger"
+        },
+        {
+          "const": "thirst",
+          "title": "Thirst"
+        },
+        {
+          "const": "body_temp",
+          "title": "Body Temperature"
+        },
+        {
+          "const": "heart_rate",
+          "title": "Heart Rate"
+        },
+        {
+          "const": "gravity",
+          "title": "Local Gravity"
+        },
+        {
+          "const": "pressure",
+          "title": "Atmospheric Pressure"
+        },
+        {
+          "const": "intoxication",
+          "title": "Intoxication Level"
+        },
+        {
+          "const": "locomotion",
+          "title": "Locomotion State"
+        },
+        {
+          "const": "crew_role",
+          "title": "Crew Role"
+        },
+        {
+          "const": "seat_name",
+          "title": "Seat Name"
+        },
+        {
+          "const": "operator_mode",
+          "title": "Operator Mode"
+        },
+        {
+          "const": "location",
+          "title": "Location"
+        },
+        {
+          "const": "location_system",
+          "title": "Star System"
+        },
+        {
+          "const": "jurisdiction",
+          "title": "Jurisdiction"
+        },
+        {
+          "const": "armistice_zone",
+          "title": "Armistice Zone"
+        },
+        {
+          "const": "uec",
+          "title": "UEC Balance"
+        },
+        {
+          "const": "crime_stat",
+          "title": "CrimeStat"
+        },
+        {
+          "const": "player_name",
+          "title": "Player Name"
+        },
+        {
+          "const": "ext_temp",
+          "title": "External Temperature"
+        },
+        {
+          "const": "ambient_radiation",
+          "title": "Ambient Radiation"
+        },
+        {
+          "const": "breathable",
+          "title": "Breathable Atmosphere"
+        },
+        {
+          "const": "wpn_gimbal",
+          "title": "Weapon Gimbals"
+        },
+        {
+          "const": "wpn_stagger",
+          "title": "Staggered Fire"
+        },
+        {
+          "const": "wpn_prec_lines",
+          "title": "Precision Aiming Lines"
+        },
+        {
+          "const": "wpn_single_pip",
+          "title": "Single Pip Mode"
+        },
+        {
+          "const": "wpn_lag_pip",
+          "title": "Lag Pips"
+        },
+        {
+          "const": "wpn_pip_fade",
+          "title": "Fading Pips"
+        },
+        {
+          "const": "wpn_magnified",
+          "title": "Magnified Weapon UI"
+        },
+        {
+          "const": "wpn_decoys",
+          "title": "Decoy Charges"
+        },
+        {
+          "const": "wpn_noise",
+          "title": "Noise Charges"
+        },
+        {
+          "const": "wpn_ready_count",
+          "title": "Weapons Ready To Fire"
+        },
+        {
+          "const": "wpn_total_count",
+          "title": "Weapons Installed"
+        },
+        {
+          "const": "wpn_preset_name",
+          "title": "Active Weapon Preset"
+        },
+        {
+          "const": "pwr_all",
+          "title": "All Power Systems"
+        },
+        {
+          "const": "light_amp",
+          "title": "Light Amplification"
+        },
+        {
+          "const": "ff_ang_x_res",
+          "title": "Pitch Resistance"
+        },
+        {
+          "const": "ff_ang_x_damp",
+          "title": "Pitch Damping"
+        },
+        {
+          "const": "ff_ang_y_res",
+          "title": "Roll Resistance"
+        },
+        {
+          "const": "ff_ang_y_damp",
+          "title": "Roll Damping"
+        },
+        {
+          "const": "ff_ang_z_res",
+          "title": "Yaw Resistance"
+        },
+        {
+          "const": "ff_ang_z_damp",
+          "title": "Yaw Damping"
+        },
+        {
+          "const": "ff_lin_x_res",
+          "title": "Lateral Resistance"
+        },
+        {
+          "const": "ff_lin_x_damp",
+          "title": "Lateral Damping"
+        },
+        {
+          "const": "ff_lin_y_res",
+          "title": "Longitudinal Resistance"
+        },
+        {
+          "const": "ff_lin_y_damp",
+          "title": "Longitudinal Damping"
+        },
+        {
+          "const": "ff_lin_z_res",
+          "title": "Vertical Resistance"
+        },
+        {
+          "const": "ff_lin_z_damp",
+          "title": "Vertical Damping"
+        },
+        {
+          "const": "ff_gunfire",
+          "title": "Gunfire Recoil"
+        },
+        {
+          "const": "ff_stick_shaker",
+          "title": "Stick Shaker"
+        },
+        {
+          "const": "turret_light_amp",
+          "title": "Turret Light Amplification"
+        },
+        {
+          "const": "fps",
+          "title": "Frame Rate"
+        },
+        {
+          "const": "frame_ms",
+          "title": "Frame Time"
+        },
+        {
+          "const": "main_ms",
+          "title": "Main Thread Time"
+        },
+        {
+          "const": "render_ms",
+          "title": "Render Thread Time"
+        },
+        {
+          "const": "gpu_ms",
+          "title": "GPU Frame Time"
+        },
+        {
+          "const": "vram",
+          "title": "Video Memory Used"
+        },
+        {
+          "const": "ping",
+          "title": "Ping"
+        },
+        {
+          "const": "packet_loss",
+          "title": "Packet Loss"
+        },
+        {
+          "const": "server_fps",
+          "title": "Server Frame Rate"
+        }
+      ]
+    },
+    "visual": {
+      "title": "Visual",
+      "description": "How the value is drawn under the number. Progress bar and ring suit values with a range such as shields and fuel; line and bar graphs show recent history; EKG suits heart rate; blood spatter suits health; tape suits speed and altitude. Unset: Default for the field.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "none",
+          "title": "None (number only)"
+        },
+        {
+          "const": "progress",
+          "title": "Progress bar"
+        },
+        {
+          "const": "ring",
+          "title": "Progress ring"
+        },
+        {
+          "const": "line",
+          "title": "Line graph"
+        },
+        {
+          "const": "bars",
+          "title": "Bar graph"
+        },
+        {
+          "const": "spatter",
+          "title": "Blood spatter"
+        },
+        {
+          "const": "ekg",
+          "title": "EKG trace"
+        },
+        {
+          "const": "tape",
+          "title": "Tape"
+        },
+        {
+          "const": "vu",
+          "title": "VU meter"
+        },
+        {
+          "const": "led_arc",
+          "title": "LED arc"
+        },
+        {
+          "const": "pointer",
+          "title": "Band and pointer"
+        },
+        {
+          "const": "rings",
+          "title": "Field rings"
+        }
+      ]
+    },
+    "accent_color": {
+      "title": "Fill colour",
+      "description": "Colour of the bar, ring or graph. Unset is role:accent. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "role:accent",
+            "role:mode",
+            "role:danger",
+            "role:caution",
+            "role:active",
+            "role:ready",
+            "role:charge",
+            "role:label",
+            "role:value",
+            "role:track",
+            "role:face",
+            "role:absent"
+          ]
+        },
+        {
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      ]
+    },
+    "label_text": {
+      "title": "Label",
+      "description": "Text drawn on the key. Unset shows the value's own short label.",
+      "type": "string",
+      "maxLength": 32
+    },
+    "label_size": {
+      "title": "Label size",
+      "description": "Size of the label text. Unset: Auto.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "s",
+          "title": "Small"
+        },
+        {
+          "const": "m",
+          "title": "Medium"
+        },
+        {
+          "const": "l",
+          "title": "Large"
+        },
+        {
+          "const": "xl",
+          "title": "Extra large"
+        }
+      ]
+    },
+    "bg_color": {
+      "title": "Background colour",
+      "description": "Colour behind the key's face. Unset is role:face. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "role:accent",
+            "role:mode",
+            "role:danger",
+            "role:caution",
+            "role:active",
+            "role:ready",
+            "role:charge",
+            "role:label",
+            "role:value",
+            "role:track",
+            "role:face",
+            "role:absent"
+          ]
+        },
+        {
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      ]
+    },
+    "see_through": {
+      "title": "See-through",
+      "description": "When true, the key has no background of its own, so the page background shows through.",
+      "type": "boolean"
+    },
+    "dead_tint": {
+      "title": "Death tint",
+      "description": "When true (the default), the key is tinted red while the player is dead.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "field_id"
+  ]
+}

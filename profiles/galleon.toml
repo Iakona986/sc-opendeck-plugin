@@ -1,0 +1,167 @@
+# Galleon (3x4 keys, four dials). The Virtual deck shows these pages without the dials.
+name = "SC OpenDeck Galleon"
+deck = "galleon"
+
+[[page]]
+name = "Flight"
+label = "PILOT"
+key = [
+  { at = "0,0", action = "boost", settings = { critical_effect = "pulse", idle_color = "#000000", press_effect = "flash", progress_dir = "btt", progress_layout = "side", progress_style = "segments" } },
+  { at = "1,0", kind = "gauge", field = "speed", settings = { visual = "line", graph_interval_ms = "250", graph_points = "48", label_show = true, line_width = "thin", value_show = true, value_size = "l" } },
+  { at = "2,0", kind = "gauge", field = "shields", settings = { visual = "progress", progress_style = "segments", progress_layout = "fill", progress_dir = "btt", bar_corners = "square", bar_motion = "droop", droop_color = "#5555ff", square_size = "xs" } },
+  { at = "0,1", kind = "annunciator", field = "ann_hit" },
+  { at = "1,1", kind = "annunciator", field = "ann_prox" },
+  { at = "2,1", action = "quantum-drive" },
+  { at = "0,2", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch" } },
+  { at = "1,2", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "2,2", action = "master-mode", settings = { mm_press = "nav_scm" } },
+  { at = "0,3", action = "operator-mode" },
+  { at = "1,3", kind = "status" },
+  { at = "2,3", kind = "page", target = "Ship" },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+  { at = 3, dial = "encoder-instruments", settings = { fd_start = "alt", fd_view_low = "alt:e", fd_view_atmo = "alt:e", fd_view_space = "g" } },
+]
+
+[[page]]
+name = "Ship"
+label = "SHIP"
+key = [
+  { at = "0,0", kind = "state-toggle", field = "pwr_shields", settings = { toggle_style = "switch" } },
+  { at = "1,0", kind = "state-toggle", field = "pwr_engines", settings = { toggle_style = "switch" } },
+  { at = "2,0", kind = "state-toggle", field = "pwr_weapons", settings = { toggle_style = "switch" } },
+  { at = "0,1", kind = "state-toggle", field = "lights", settings = { toggle_style = "switch" } },
+  { at = "1,1", kind = "state-toggle", field = "doors_open", settings = { toggle_style = "switch" } },
+  { at = "2,1", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch" } },
+  { at = "0,2", kind = "trigger", game_action = "v_self_destruct" },
+  { at = "2,2", kind = "trigger", game_action = "v_atc_request" },
+  { at = "0,3", kind = "trigger", game_action = "v_eject" },
+  { at = "1,3", kind = "status" },
+  { at = "2,3", kind = "page", target = "Flight" },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+  { at = 3, dial = "encoder-ship" },
+]
+
+[[page]]
+name = "On Foot"
+label = "SELF"
+key = [
+  { at = "0,0", kind = "gauge", field = "health", settings = { visual = "progress", progress_layout = "fill", progress_dir = "btt", range_min = "0", range_max = "100", accent_color = "#aa0000", track_color = "#550000", bar_motion = "droop", droop_color = "#5d0000", droop_edge = "drip", bg_color = "#000000", bg_opacity = 90, value_size = "xl", press_kind = "keys", press_keys = "v" } },
+  { at = "1,0", kind = "gauge", field = "oxygen", settings = { visual = "ring", progress_style = "segments", bg_opacity = 85 } },
+  { at = "2,0", kind = "gauge", field = "heart_rate", settings = { visual = "ekg", ekg_speed = "fast", bars_style = "segments", label_text = "HEART RATE", bg_opacity = 85 } },
+  { at = "0,1", kind = "gauge", field = "ambient_radiation", settings = { visual = "led_arc" } },
+  { at = "1,1", kind = "gauge", field = "gravity", settings = { visual = "rings", range_min = "0", range_max = "2" } },
+  { at = "2,1", kind = "gauge", field = "locomotion" },
+  { at = "0,2", kind = "trigger", game_action = "v_starmap" },
+  { at = "1,2", kind = "trigger", game_action = "mobiglas" },
+  { at = "2,2", kind = "trigger", game_action = "toggle_flashlight" },
+  { at = "0,3", action = "operator-mode" },
+  { at = "1,3", kind = "status" },
+  { at = "2,3", kind = "page", target = "Social" },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+  { at = 3, dial = "encoder-game" },
+]
+
+[[page]]
+name = "Social"
+label = "SOCIAL"
+key = [
+  { at = "0,0", kind = "trigger", game_action = "emote_agree" },
+  { at = "1,0", kind = "trigger", game_action = "emote_angry" },
+  { at = "2,0", kind = "trigger", game_action = "emote_atease" },
+  { at = "0,1", kind = "trigger", game_action = "emote_attention" },
+  { at = "1,1", kind = "trigger", game_action = "emote_blah" },
+  { at = "2,1", kind = "trigger", game_action = "emote_bored" },
+  { at = "0,2", kind = "trigger", game_action = "emote_bow" },
+  { at = "1,2", kind = "trigger", game_action = "emote_burp" },
+  { at = "2,2", kind = "trigger", game_action = "emote_cheer" },
+  { at = "0,3", kind = "trigger", game_action = "emote_chicken" },
+  { at = "1,3", kind = "status" },
+  { at = "2,3", kind = "page", target = "On Foot" },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+  { at = 3, dial = "encoder-game" },
+]
+
+[[page]]
+name = "Mining"
+label = "MINE"
+key = [
+  { at = "0,0", kind = "trigger", game_action = "v_mining_use_permanent_modifier" },
+  { at = "2,0", kind = "trigger", game_action = "v_scanning_trigger_scan", settings = { press_hold = "held" } },
+  { at = "0,1", kind = "annunciator", field = "ann_hit" },
+  { at = "1,1", kind = "annunciator", field = "ann_prox" },
+  { at = "2,1", action = "operator-mode" },
+  { at = "0,2", kind = "trigger", game_action = "v_mining_use_consumable1" },
+  { at = "1,2", kind = "trigger", game_action = "v_mining_use_consumable2" },
+  { at = "2,2", kind = "trigger", game_action = "v_mining_use_consumable3" },
+  { at = "0,3", kind = "trigger", game_action = "v_jettison_volatile_cargo" },
+  { at = "1,3", kind = "status" },
+  { at = "2,3", kind = "page", target = "Ship" },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+]
+
+[[page]]
+name = "Salvage"
+label = "SALV"
+key = [
+  { at = "0,0", kind = "trigger", game_action = "v_salvage_toggle_beam_spacing_axis" },
+  { at = "1,0", kind = "trigger", game_action = "v_salvage_decrease_beam_spacing" },
+  { at = "2,0", kind = "trigger", game_action = "v_salvage_increase_beam_spacing" },
+  { at = "0,1", kind = "annunciator", field = "ann_hit" },
+  { at = "1,1", kind = "annunciator", field = "ann_prox" },
+  { at = "2,1", action = "operator-mode" },
+  { at = "0,2", kind = "trigger", game_action = "v_salvage_cycle_modifiers_left" },
+  { at = "1,2", kind = "trigger", game_action = "v_salvage_cycle_modifiers_right" },
+  { at = "2,2", kind = "trigger", game_action = "v_salvage_cycle_modifiers_structural" },
+  { at = "0,3", kind = "trigger", game_action = "v_salvage_toggle_gimbal_mode" },
+  { at = "1,3", kind = "status" },
+  { at = "2,3", kind = "page", target = "Ship" },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+]
+
+[[page]]
+name = "Scanning"
+label = "SCAN"
+key = [
+  { at = "0,0", kind = "trigger", game_action = "v_scanning_trigger_scan", settings = { press_hold = "held" } },
+  { at = "1,0", kind = "trigger", game_action = "v_dec_scan_focus_level" },
+  { at = "2,0", kind = "trigger", game_action = "v_inc_scan_focus_level" },
+  { at = "0,1", kind = "annunciator", field = "ann_hit" },
+  { at = "1,1", kind = "annunciator", field = "ann_prox" },
+  { at = "2,1", action = "quantum-drive" },
+  { at = "0,2", kind = "gauge", field = "shields", settings = { visual = "progress", progress_style = "segments", progress_layout = "fill", progress_dir = "btt", bar_corners = "square", bar_motion = "droop", droop_color = "#5555ff", square_size = "xs" } },
+  { at = "1,2", kind = "trigger", game_action = "v_invoke_ping" },
+  { at = "2,2", action = "master-mode", settings = { mm_press = "nav_scm" } },
+  { at = "0,3", action = "operator-mode" },
+  { at = "1,3", kind = "status" },
+  { at = "2,3", kind = "page", target = "Ship" },
+]
+dial = [
+  { at = 0, dial = "encoder-pilot" },
+  { at = 1, dial = "encoder-navigation" },
+  { at = 2, dial = "encoder-mission" },
+  { at = 3, dial = "encoder-instruments", settings = { fd_start = "alt", fd_view_low = "alt:e", fd_view_atmo = "alt:e", fd_view_space = "g" } },
+]

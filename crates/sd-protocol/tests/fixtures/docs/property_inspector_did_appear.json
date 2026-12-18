@@ -1,0 +1,6 @@
+{
+  "action": "com.cloudimperiumgames.stardeck.trigger",
+  "context": "4a26056c3fc2c476f71b138f3adce850",
+  "device": "3d9ce4375d551ebd0630ab716161f1f2",
+  "event": "propertyInspectorDidAppear"
+}

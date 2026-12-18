@@ -1,0 +1,972 @@
+# assistant.toml — what the Stream Deck Assistant may set on each StarDeck action.
+#
+# Stream Deck 8's Assistant (the app's built-in MCP, driven by an AI app) asks the plugin, per
+# action, which settings it can configure. `cargo xtask generate` turns each `[[action]]` here into
+# `assistant/<id>.json` (a JSON Schema of the settings) and `assistant/<id>.md` (a description), and
+# names both in `manifest.json`. The plugin answers the Assistant from those files.
+#
+# Rules `xtask` checks (`xtask/src/assistant.rs`):
+#
+#   * One `[[action]]` per manifest action, by its plugin action id (`gauge`, `encoder-ship`…).
+#   * `summary`, `requires` and `interaction` are plain, factual English: what the key shows,
+#     what it needs, what a press, turn or push does.
+#   * Every `[[action.setting]]` `key` is a `data-setting` in that action's `pi.html` section, and
+#     has a `title` and a `description` that helps an AI pick a value.
+#   * `required = true` only on `action_name` and `field_id`; every other setting keeps its
+#     default when unset.
+#   * `options` names where the choices come from:
+#       fields          every `fields.toml` field
+#       fields:toggle   fields a state toggle can change (access not ReadOnly)
+#       fields:lamp     annunciator lamps (`ann_*`)
+#       actions         every `actions.toml` game action
+#       pi              the setting's `<select>` in the action's `pi.html` section; its empty
+#                       option is the default. A value the select names twice with different
+#                       texts needs a `titles = { value = "title" }` entry.
+#       colour          a theme role (`role:<name>`) or a `#rrggbb` hex value
+#       method:<name>   a value the Assistant looks up through that plugin method (`list_pages`)
+#     Without `options`, or with a method, `type` is `boolean`, `string` (optional `max_length`) or
+#     `integer` (optional `min`, `max`).
+#
+# Plugin-wide settings (auto-switching, theme, passphrase) are not here: the Assistant configures
+# actions only, and the passphrase must never pass through an AI.
+
+# ------------------------------------------------------------------------------------------------
+# Keys
+# ------------------------------------------------------------------------------------------------
+
+[[action]]
+id = "trigger"
+summary = "Fires one Star Citizen game action, such as toggling the landing gear, and shows that action's icon and label."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects."
+interaction = "Press: fires the action. A holdable action can be held for a set time. With hold to confirm on, the key must be held 1.5 s before it fires. A refused press shows a warning triangle."
+
+[[action.setting]]
+key = "action_name"
+title = "Game action"
+description = "The Star Citizen action the key fires, e.g. v_toggle_landing_system for the landing gear. Pick from the list; the key does nothing without it."
+required = true
+options = "actions"
+
+[[action.setting]]
+key = "icon_style"
+title = "Icon style"
+description = "How the action is drawn: its full icon, only its glyph in the icon colour, glyph and label, label only, or an image set in the Stream Deck app."
+options = "pi"
+
+[[action.setting]]
+key = "icon_color"
+title = "Icon colour"
+description = "Colour of the glyph, label and frame. Unset uses the action's own role, usually role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "Text drawn on the key. Unset shows the action's own short label. Keep it short: about 8 characters fit at the larger sizes."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "state-toggle"
+summary = "Shows the live state of one ship toggle, such as landing gear, lights or doors, and changes it when pressed."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects. The state shows only while the player is in a vehicle that reports it."
+interaction = "Press: fires the game action that flips the state. The key follows the state the game reports, not the press; while the state changes it shows a moving trace. A refused press shows a warning triangle."
+
+[[action.setting]]
+key = "field_id"
+title = "State"
+description = "Which state the key mirrors and changes, e.g. landing gear, headlights, doors, shields. Only states with a game action to change them are listed; the key does nothing without it."
+required = true
+options = "fields:toggle"
+
+[[action.setting]]
+key = "toggle_style"
+title = "Style"
+description = "How the state is drawn: the state's own art, a switch, a solid colour fill, or an outline."
+options = "pi"
+
+[[action.setting]]
+key = "on_color"
+title = "On colour"
+description = "Colour for the on state. Unset is role:accent, or role:ready with the switch style."
+options = "colour"
+
+[[action.setting]]
+key = "off_color"
+title = "Off colour"
+description = "Colour for the off state. Unset is #2c3e55, a dark grey-blue."
+options = "colour"
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "Text drawn on the key. Unset shows the state's own short label."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "gauge"
+summary = "Shows one live telemetry value, such as speed, shields, fuel or heart rate, as a number or a graphic."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects. A value the game does not send in the current situation shows a dash, never 0."
+interaction = "Press: nothing by default. It can be set in the property inspector to fire a game action or send a keyboard shortcut."
+
+[[action.setting]]
+key = "field_id"
+title = "Telemetry value"
+description = "Which game value the key shows, e.g. speed, altitude, shield level, hull health, hydrogen fuel, heart rate. The key shows nothing useful without it."
+required = true
+options = "fields"
+
+[[action.setting]]
+key = "visual"
+title = "Visual"
+description = "How the value is drawn under the number. Progress bar and ring suit values with a range such as shields and fuel; line and bar graphs show recent history; EKG suits heart rate; blood spatter suits health; tape suits speed and altitude."
+options = "pi"
+
+[[action.setting]]
+key = "accent_color"
+title = "Fill colour"
+description = "Colour of the bar, ring or graph. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "Text drawn on the key. Unset shows the value's own short label."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "boost"
+summary = "Shows the ship's boost: its output while it spools, then the reserve while it runs, with a label and colour for each phase (idle, spool, active, critical, recharge)."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects. Shows a value only while the player pilots a ship."
+interaction = "Press: nothing by default; the key is a display. It can be set in the property inspector to fire a game action or send a keyboard shortcut."
+
+[[action.setting]]
+key = "visual"
+title = "Visual"
+description = "How the boost level is drawn: a progress bar, a progress ring, or the value only."
+options = "pi"
+
+[[action.setting]]
+key = "active_color"
+title = "Active colour"
+description = "Colour while boost is running. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the phase label."
+options = "pi"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "annunciator"
+summary = "One warning-panel lamp, such as shields, fuel or oxygen: off, nominal, caution or warning, as the game reports it. Caution and warning flash."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects."
+interaction = "Press: nothing by default. It can be set in the property inspector to fire a game action or send a keyboard shortcut."
+
+[[action.setting]]
+key = "field_id"
+title = "Lamp"
+description = "Which warning lamp the key shows, e.g. shields, hull, fuel, oxygen. The key shows nothing useful without it."
+required = true
+options = "fields:lamp"
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "Text drawn on the lamp. Unset shows the stock lamp art with its own label."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text, when a label is set."
+options = "pi"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "status"
+summary = "The Game key: the StarDeck emblem coloured by the link to the game and the session (loading, menu, paused, starting), or the client's or server's frame rate."
+requires = "Works without the game: offline it shows a grey emblem. The frame-rate views need the game's debug statistics (server.game.telemetry.debug.displayinfo=1); without them they read DEBUG OFF."
+interaction = "Press: steps through the emblem, FPS and server FPS views while frames arrive, and reconnects to the game when none arrive. It can instead be set to always reconnect, fire a game action or send a keyboard shortcut."
+
+[[action.setting]]
+key = "gm_color"
+title = "Colour"
+description = "Colour of the emblem and border while in game. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "The label of the FPS view. The server FPS view always reads SERVER."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action]]
+id = "master-mode"
+summary = "Shows the ship's master mode (NAV, SCM, or SMP) and pulses while the mode changes."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects. Shows a mode only while the player pilots a ship with master modes."
+interaction = "Press: cycles through the master modes. It can be set in the property inspector to switch between NAV and SCM, or to select one mode."
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "Text drawn on the key. Unset shows the default label."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "operator-mode"
+summary = "Shows the operator mode of the player's seat (flight, guns, scanning, mining, salvage, quantum, refuel…), or --- when the player is not seated."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects."
+interaction = "Press: selects the next operator mode. It can be set in the property inspector to select the previous mode or one fixed mode."
+
+[[action.setting]]
+key = "om_color"
+title = "Single colour"
+description = "Colour of the mode when the key is set to one colour for every mode; by default each mode has its own colour and this is not used. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "Text drawn on the key. Unset shows the default label."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "quantum-drive"
+summary = "Shows the quantum drive's phase: off, spooling, ready, aligning, travelling with its countdown, arriving and cooldown, with the destination. Shows --- when the ship has no quantum drive."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects. Shows a phase only while the player pilots a ship."
+interaction = "Press: engages or disengages the quantum drive (v_toggle_qdrive_engagement). The jump itself is started with the game's own key. The press action can be changed in the property inspector."
+
+[[action.setting]]
+key = "qt_ready_color"
+title = "Ready colour"
+description = "Colour when the drive is ready to jump. Unset is role:ready."
+options = "colour"
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "Text drawn on the key. Unset shows the default label."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "navigation"
+summary = "Shows where the player is: the current place, its parent and how deep it sits in the location chain. Animates as the player moves, and announces a place entered."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects."
+interaction = "Press: zooms out one level in the location chain, wrapping round at the top. Hold (0.5 s): returns to the deepest place."
+
+[[action.setting]]
+key = "nk_color"
+title = "Accent colour"
+description = "Accent colour of the key and its border. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "mission"
+summary = "Shows the contract the player tracks: objectives done, the time left, and a flash when an objective completes."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects. Shows a contract only while the player tracks one."
+interaction = "Press: nothing by default. It can be set in the property inspector to fire a game action."
+
+[[action.setting]]
+key = "ms_color"
+title = "Colour"
+description = "Main colour of the key. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "Text drawn on the key. Unset shows the default label."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "flight-instrument"
+summary = "Shows one flight instrument of the ship: heading, speed, sea-level altitude, radar altitude, vertical speed or atmospheric density, as digits or a picture."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects. Shows a reading only while the player pilots a ship; altitude reads SPACE in space."
+interaction = "Press: nothing by default. It can be set in the property inspector to fire a game action."
+
+[[action.setting]]
+key = "fi_metric"
+title = "Instrument"
+description = "Which instrument the key shows."
+options = "pi"
+
+[[action.setting]]
+key = "fi_display"
+title = "Display"
+description = "How the instrument is drawn. Digits and Tape suit every instrument except density, which has Digits and Picture only. Picture is a scale for heading, a log arc for speed, a scale with the ground for altitude, a log ladder for radar altitude, a zero bar for vertical speed and layers for density. Compass and Compass rose are for heading only. A display the instrument lacks falls back to digits."
+options = "pi"
+titles = { "" = "Digits", graphic = "Picture (scale, log arc, ladder, layers…; depends on the metric)", tape = "Tape", compass = "Compass (heading only)", rose = "Compass rose (heading only)" }
+
+[[action.setting]]
+key = "fi_color"
+title = "Colour"
+description = "Main colour of the instrument. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "Text drawn on the key. Unset shows the instrument's own label."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "pilot"
+summary = "Shows the player's CrimeStat as the game's emblem (green when clean, yellow, orange, red from 3), optionally with the player's name, and an armistice badge inside an armistice zone."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects."
+interaction = "Press: nothing by default. It can be set in the property inspector to fire a game action."
+
+[[action.setting]]
+key = "pl_color"
+title = "Colour"
+description = "Colour of the key's frame and text; the emblem keeps the game's CrimeStat colours. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "Text drawn on the key. Unset shows the default label."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "ship-status"
+summary = "Shows one vital of the ship the player is seated in: shields, hull, fuel, or all of them at a glance. Low values turn amber; critical values blink red."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects. Shows values only while the player is seated in a ship."
+interaction = "Press: nothing by default. It can be set in the property inspector to fire a game action."
+
+[[action.setting]]
+key = "ss_vital"
+title = "Vital"
+description = "Which vital the key shows."
+options = "pi"
+
+[[action.setting]]
+key = "ss_color"
+title = "Colour"
+description = "Main colour of the key; low and critical values keep their amber and red. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "label_text"
+title = "Label"
+description = "Text drawn on the key. Unset shows the vital's own label."
+type = "string"
+max_length = 32
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
+id = "page-nav"
+summary = "Moves its deck between the pages of a StarDeck profile: a tab that opens one page and lights while that page shows, or a home, previous, next, cycle or current-page key."
+requires = "Works without the game. Works only in StarDeck's own profiles: the Stream Deck app lets a plugin change pages only in profiles it ships."
+interaction = "Press: a page tab opens its page; home opens the first page; previous and next step one page; a cycle key steps to the next page and returns home on a hold; a current-page key returns home."
+
+[[action.setting]]
+key = "nav_kind"
+title = "Key kind"
+description = "What the key does. A page tab opens the page set in nav_page."
+options = "pi"
+
+[[action.setting]]
+key = "nav_page"
+title = "Page"
+description = "The page a page tab opens, counted from 1. Set it, using list_pages to find the deck's pages, whenever nav_kind is unset or a page tab (unset means a page tab). Ignored by the other kinds."
+options = "method:list_pages"
+type = "integer"
+min = 1
+max = 64
+
+[[action.setting]]
+key = "nav_label"
+title = "Label"
+description = "Text on the key, at most 8 characters, e.g. the page's name. Unset shows the page's own name."
+type = "string"
+max_length = 8
+
+[[action.setting]]
+key = "nav_arrow"
+title = "Arrow"
+description = "When true, a page tab shows a right arrow."
+type = "boolean"
+
+[[action.setting]]
+key = "nav_color"
+title = "Lit colour"
+description = "Colour of the tab while its page shows. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "label_size"
+title = "Label size"
+description = "Size of the label text."
+options = "pi"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+# ------------------------------------------------------------------------------------------------
+# Dials (Stream Deck +, + XL and Galleon)
+# ------------------------------------------------------------------------------------------------
+
+[[action]]
+id = "encoder-master-mode"
+summary = "A dial that shows the ship's master mode (NAV or SCM) on the touch strip."
+requires = "A deck with dials. Star Citizen running with telemetry enabled; shows OFFLINE until it connects."
+interaction = "Turn right: NAV. Turn left: SCM. Push or tap: cycle the modes."
+
+[[action.setting]]
+key = "instr_style"
+title = "Style"
+description = "How the dial's panel is drawn."
+options = "pi"
+
+[[action.setting]]
+key = "instr_edges"
+title = "Edges"
+description = "What separates this dial's panel from its neighbours on the touch strip."
+options = "pi"
+
+[[action.setting]]
+key = "instr_color"
+title = "Colour"
+description = "Main colour of the panel. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the panel has no background of its own, so the touch strip's background shows through."
+type = "boolean"
+
+[[action]]
+id = "encoder-instruments"
+summary = "The Flight Instruments dial: ALL (six readings), then a tab each for heading, speed, altitude with vertical speed, atmosphere and G-force. It follows the flight's sub-mode (low altitude, atmosphere, space) and warns of terrain at low altitude."
+requires = "A deck with dials. Star Citizen running with telemetry enabled; shows OFFLINE until it connects. Shows readings only while the player pilots a ship."
+interaction = "Turn: steps through the tabs. Push: next style of the tab. Long push: back to ALL. Tap a tab: jump to it. The push can be set in the property inspector to fire a game action or a keyboard shortcut."
+
+[[action.setting]]
+key = "fd_start"
+title = "Starting tab"
+description = "The tab the dial opens on."
+options = "pi"
+
+[[action.setting]]
+key = "instr_style"
+title = "Style"
+description = "How the dial's panel is drawn."
+options = "pi"
+
+[[action.setting]]
+key = "instr_edges"
+title = "Edges"
+description = "What separates this dial's panel from its neighbours on the touch strip."
+options = "pi"
+
+[[action.setting]]
+key = "instr_color"
+title = "Colour"
+description = "Main colour of the panel. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the panel has no background of its own, so the touch strip's background shows through."
+type = "boolean"
+
+[[action]]
+id = "encoder-navigation"
+summary = "The Navigation dial: where the player is (LOC: place, parent, jurisdiction, armistice zone) and the quantum drive's travel (QT: destination, state, countdown, distance)."
+requires = "A deck with dials. Star Citizen running with telemetry enabled; shows OFFLINE until it connects."
+interaction = "Push: swaps LOC and QT; QT also takes over while the drive spools or travels. Turn: in LOC, zooms up and down the location chain; in travel, steps through countdown, distance and speed. Tap a tab or place name: jump to it. Hold the dial down: reset."
+
+[[action.setting]]
+key = "navd_start"
+title = "Starting view"
+description = "The view the dial opens on."
+options = "pi"
+
+[[action.setting]]
+key = "instr_style"
+title = "Style"
+description = "How the dial's panel is drawn."
+options = "pi"
+
+[[action.setting]]
+key = "instr_edges"
+title = "Edges"
+description = "What separates this dial's panel from its neighbours on the touch strip."
+options = "pi"
+
+[[action.setting]]
+key = "instr_color"
+title = "Colour"
+description = "Main colour of the panel. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the panel has no background of its own, so the touch strip's background shows through."
+type = "boolean"
+
+[[action]]
+id = "encoder-mission"
+summary = "The Mission dial: the tracked contract (MSN: objectives done, time left) and its current objective (OBJ)."
+requires = "A deck with dials. Star Citizen running with telemetry enabled; shows OFFLINE until it connects. Shows a contract only while the player tracks one."
+interaction = "Push: swaps the contract and objective tabs; a new objective shows OBJ for five seconds. Turn: on OBJ, scrolls a long objective. Tap a tab: jump to it. Hold the dial down: reset."
+
+[[action.setting]]
+key = "msd_start"
+title = "Starting tab"
+description = "The tab the dial opens on."
+options = "pi"
+
+[[action.setting]]
+key = "instr_style"
+title = "Style"
+description = "How the dial's panel is drawn."
+options = "pi"
+
+[[action.setting]]
+key = "instr_edges"
+title = "Edges"
+description = "What separates this dial's panel from its neighbours on the touch strip."
+options = "pi"
+
+[[action.setting]]
+key = "instr_color"
+title = "Colour"
+description = "Main colour of the panel. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the panel has no background of its own, so the touch strip's background shows through."
+type = "boolean"
+
+[[action]]
+id = "encoder-game"
+summary = "The Game dial: the session's state (STATE: in game, paused, loading, menus, game mode), its frame rate over time (PERF), where the frame time goes and video memory (LOAD), and the link to the server (NET: ping, server frame rate, loss, data rates)."
+requires = "A deck with dials. Works without the game: it shows the link as offline. PERF, LOAD and NET need the game's debug statistics (server.game.telemetry.debug.displayinfo=1)."
+interaction = "Push: next tab. Tap a tab: pick it. On PERF and NET, turn for a 10 s, 60 s or 5 min window and tap to reset the trace. On PERF, hold the push to put the frame time first."
+
+[[action.setting]]
+key = "gmd_start"
+title = "Starting tab"
+description = "The tab the dial opens on."
+options = "pi"
+
+[[action.setting]]
+key = "instr_style"
+title = "Style"
+description = "How the dial's panel is drawn."
+options = "pi"
+
+[[action.setting]]
+key = "instr_edges"
+title = "Edges"
+description = "What separates this dial's panel from its neighbours on the touch strip."
+options = "pi"
+
+[[action.setting]]
+key = "instr_color"
+title = "Colour"
+description = "Main colour of the panel. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the panel has no background of its own, so the touch strip's background shows through."
+type = "boolean"
+
+[[action]]
+id = "encoder-pilot"
+summary = "The Pilot dial: the player's name and CrimeStat (PILOT), the law where they are (LAW), and their crew role, locomotion and seat (SEAT)."
+requires = "A deck with dials. Star Citizen running with telemetry enabled; shows OFFLINE until it connects."
+interaction = "Push: steps through PILOT, LAW and SEAT. Turn: on PILOT, switches between the name with the CrimeStat emblem and the CrimeStat ladder. Tap a tab: jump to it. Hold the dial down: reset."
+
+[[action.setting]]
+key = "pld_start"
+title = "Starting tab"
+description = "The tab the dial opens on."
+options = "pi"
+
+[[action.setting]]
+key = "instr_style"
+title = "Style"
+description = "How the dial's panel is drawn."
+options = "pi"
+
+[[action.setting]]
+key = "instr_edges"
+title = "Edges"
+description = "What separates this dial's panel from its neighbours on the touch strip."
+options = "pi"
+
+[[action.setting]]
+key = "instr_color"
+title = "Colour"
+description = "Main colour of the panel. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the panel has no background of its own, so the touch strip's background shows through."
+type = "boolean"
+
+[[action]]
+id = "encoder-ship"
+summary = "The Ship dial: the vitals of the ship the player is seated in, on tabs ALL (identity plate and every vital), DEF (shields and hull), FUEL and ARMS (preset and countermeasures). A critical shield, hull or fuel level brings up its tab."
+requires = "A deck with dials. Star Citizen running with telemetry enabled; shows OFFLINE until it connects. Shows values only while the player is seated in a ship."
+interaction = "Turn: steps through the tabs. Push: next style of the tab. Long push: back to ALL. Tap a tab: jump to it. The push can be set in the property inspector to fire a game action or a keyboard shortcut."
+
+[[action.setting]]
+key = "ssd_start"
+title = "Starting tab"
+description = "The tab the dial opens on."
+options = "pi"
+
+[[action.setting]]
+key = "instr_style"
+title = "Style"
+description = "How the dial's panel is drawn."
+options = "pi"
+
+[[action.setting]]
+key = "instr_edges"
+title = "Edges"
+description = "What separates this dial's panel from its neighbours on the touch strip."
+options = "pi"
+
+[[action.setting]]
+key = "instr_color"
+title = "Colour"
+description = "Main colour of the panel. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the panel has no background of its own, so the touch strip's background shows through."
+type = "boolean"

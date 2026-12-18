@@ -1,0 +1,25 @@
+[package]
+name = "sc-telemetry-mock"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license-file.workspace = true
+repository.workspace = true
+description = "Fake Star Citizen game telemetry server for tests, with scripted failures, a passphrase check and capture-file replay."
+
+[dependencies]
+sc-telemetry-proto = { workspace = true, features = ["server"] }
+bytes.workspace = true
+http.workspace = true
+http-body.workspace = true
+parking_lot.workspace = true
+prost.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros", "net", "rt", "sync", "time"] }
+tokio-stream = { workspace = true, features = ["net"] }
+tonic = { workspace = true, features = ["codegen", "router", "server", "transport"] }
+tower.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full"] }

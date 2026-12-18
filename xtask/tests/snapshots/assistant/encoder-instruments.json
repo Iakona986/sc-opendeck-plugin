@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "fd_start": {
+      "title": "Starting tab",
+      "description": "The tab the dial opens on. Unset: ALL (six readings).",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "hdg",
+          "title": "HDG"
+        },
+        {
+          "const": "spd",
+          "title": "SPD"
+        },
+        {
+          "const": "alt",
+          "title": "ALT"
+        },
+        {
+          "const": "atm",
+          "title": "ATM"
+        },
+        {
+          "const": "g",
+          "title": "G"
+        }
+      ]
+    },
+    "instr_style": {
+      "title": "Style",
+      "description": "How the dial's panel is drawn. Unset: Glass (tinted boxes).",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "minimal",
+          "title": "Minimal (marks and numbers)"
+        },
+        {
+          "const": "hud",
+          "title": "HUD (glowing)"
+        }
+      ]
+    },
+    "instr_edges": {
+      "title": "Edges",
+      "description": "What separates this dial's panel from its neighbours on the touch strip. Unset: Dividers between dials.",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "frame",
+          "title": "Rounded frame"
+        },
+        {
+          "const": "none",
+          "title": "None"
+        }
+      ]
+    },
+    "instr_color": {
+      "title": "Colour",
+      "description": "Main colour of the panel. Unset is role:accent. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
+      "type": "string",
+      "anyOf": [
+        {
+          "enum": [
+            "role:accent",
+            "role:mode",
+            "role:danger",
+            "role:caution",
+            "role:active",
+            "role:ready",
+            "role:charge",
+            "role:label",
+            "role:value",
+            "role:track",
+            "role:face",
+            "role:absent"
+          ]
+        },
+        {
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      ]
+    },
+    "see_through": {
+      "title": "See-through",
+      "description": "When true, the panel has no background of its own, so the touch strip's background shows through.",
+      "type": "boolean"
+    }
+  }
+}

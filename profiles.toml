@@ -1,0 +1,137 @@
+# The decks StarDeck ships a profile for: one [[device]] row per deck.
+#
+# Each row's `id` names its deck file, `profiles/<id>.toml`, which holds the profile name and its
+# pages. A row with `twin_of` has no file: it shows that deck's pages without dials, under
+# `twin_name`. `crates/sc-streamdeck/build.rs` and `xtask` both read this file and the deck files.
+#
+# Three identifiers, known by different means:
+#
+#   * `model` binds a bundle to a class of deck (`Device.Model`). Required to emit a bundle.
+#   * `profile_device_type` is the manifest's `Profiles[].DeviceType`. Required to declare one.
+#   * `device_type` is what `deviceDidConnect` reports, set only where it was observed on hardware.
+#
+# The supervisor switches a deck whose reported type equals `device_type`, or `profile_device_type`
+# where nothing was observed. The numbers come from Elgato's published manifest schema
+# (https://schemas.elgato.com/streamdeck/plugins/manifest.json): 0 Stream Deck (MK.2), 1 Mini,
+# 2 XL, 3 Mobile, 7 Stream Deck +, 9 Neo, 11 Virtual, 12 Galleon 100 SD, 13 Stream Deck + XL.
+# Elgato's `com.elgato.volume-controller` distributable pairs 20GBA9901/0, 20GAT9901/2 and
+# 20GBD9901/7 in one artefact.
+#
+# `columns` x `rows` must equal `keys`. Names are ASCII with no punctuation: the app treats a
+# profile name as a filename.
+
+[[device]]
+id = "mk2"
+label = "Stream Deck MK.2"
+keys = 15
+columns = 5
+rows = 3
+# Read from Elgato's own first-party plugin bundle: `com.elgato.volume-controller.sdPlugin/Volume
+# Controller (Auto).streamDeckProfile` declares `Device.Model = "20GBA9901"` over a 5x3 keypad,
+# which is the 15-key deck. Corroborated by the MK.2's retail part number, 10GBA9901 — the app
+# writes the `20` regional prefix for both.
+#
+# The app accepts a family of model strings rather than one exact string: Elgato ships
+# `20GAT9901` for the XL while its own default XL profile is `20GAT9902`.
+model = "20GBA9901"
+# Paired with that same model in Elgato's manifest: `Volume Controller (Auto)` carries `20GBA9901`
+# and is declared `DeviceType: 0`. The schema names 0 `Stream Deck`, the 15-key class.
+profile_device_type = 0
+# device_type unset: not yet observed. The supervisor switches on profile_device_type until it is.
+
+[[device]]
+id = "xl"
+label = "Stream Deck XL"
+keys = 32
+columns = 8
+rows = 4
+# Elgato's `Volume Controller XL (Auto).streamDeckProfile` (8x4 keypad) carries `20GAT9901`.
+model = "20GAT9901"
+# `Volume Controller XL (Auto)` carries `20GAT9901` and is declared `DeviceType: 2`; the schema
+# names 2 `Stream Deck XL`.
+profile_device_type = 2
+# device_type unset: not yet observed. The supervisor switches on profile_device_type until it is.
+
+[[device]]
+id = "plus"
+label = "Stream Deck +"
+keys = 8
+columns = 4
+rows = 2
+encoders = 4
+# Observed on hardware: model 20GBD9901. Elgato's `Volume Controller+ (Auto).streamDeckProfile`
+# (4x2 keypad + 4 encoders) and the app's own `StreamDeckPlus` default profile agree.
+model = "20GBD9901"
+# `Volume Controller+ (Auto)` carries `20GBD9901` and is declared `DeviceType: 7`. This is the one
+# row where the two identifiers are observed to agree: a live `deviceDidConnect` on hardware reports
+# `type: 7`, which is the evidence that they are the same enum.
+profile_device_type = 7
+device_type = 7
+
+[[device]]
+id = "plus-xl"
+label = "Stream Deck + XL"
+keys = 36
+columns = 9
+rows = 4
+encoders = 6
+# Read off an attached deck. Device type 13 is from the schema, not yet observed.
+model = "20GBX9901"
+profile_device_type = 13
+
+[[device]]
+id = "galleon"
+label = "Galleon 100 SD"
+keys = 12
+columns = 3
+rows = 4
+encoders = 4
+# Observed on deviceDidConnect. Dial positions are read off the app's own Galleon profiles (a 2x2
+# grid, row-major; deckview follows); which row is physically on top is unverified on hardware.
+dial_positions = ["0,0", "1,0", "0,1", "1,1"]
+model = "GRETSCH"
+profile_device_type = 12
+device_type = 12
+
+[[device]]
+id = "virtual"
+label = "Virtual Stream Deck"
+keys = 12
+columns = 3
+rows = 4
+# Observed; configured as 3x4. Shows the Galleon's pages, which `twin_of` reuses without dials.
+model = "UI Stream Deck"
+profile_device_type = 11
+device_type = 11
+twin_of = "galleon"
+twin_name = "SC OpenDeck Virtual"
+
+[[device]]
+id = "mini"
+label = "Stream Deck Mini"
+keys = 6
+columns = 3
+rows = 2
+# Model from Elgato's Mini tutorial profile; device type 1 from the schema.
+model = "20GAI9901"
+profile_device_type = 1
+
+[[device]]
+id = "neo"
+label = "Stream Deck Neo"
+keys = 8
+columns = 4
+rows = 2
+# Model from Elgato's HID documentation; device type 9 from the schema. The two touch buttons page.
+model = "20GBJ9901"
+profile_device_type = 9
+
+[[device]]
+id = "mobile"
+label = "Stream Deck Mobile"
+keys = 15
+columns = 5
+rows = 3
+# Model from one third-party source; unverified. Device type 3 from the schema; 5x3 as configured.
+model = "VSD/WiFi"
+profile_device_type = 3

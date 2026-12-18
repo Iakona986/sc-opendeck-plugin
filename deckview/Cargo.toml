@@ -1,0 +1,18 @@
+[workspace]
+
+# A Stream Deck you can see: plays the Stream Deck app for the real plugin binary and draws the deck
+# in a browser. Outside the plugin workspace, because it is a development tool with web dependencies
+# the plugin has no business pulling in.
+[package]
+name = "deckview"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+futures-util = "0.3"
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = "0.24"
+zip = { version = "2", default-features = false, features = ["deflate"] }
